@@ -52,6 +52,7 @@ for (const p of projects) {
 
   // Store facts are read from the listing, never typed: npm run check:stores -- --write
   check(!p.play || p.store?.title, `project ${p.id}: on Google Play but has no store facts — run npm run check:stores -- --write`)
+  check(p.category.length <= 40, `project ${p.id}: category is a short label, like "Task manager"`)
   check(!p.updated || /^\d{4}-\d\d-\d\d$/.test(p.updated), `project ${p.id}: updated must be YYYY-MM-DD`)
 
   // The rail renders a phone per featured project — useTexture throws without one.
