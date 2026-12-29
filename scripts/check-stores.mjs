@@ -34,11 +34,11 @@ for (const p of projects) {
       if (label === 'Google Play') {
         const app = await fetchListing(packageOf(url))
         if (!app) { dead.push(`${p.id}: ${label} ${url}`); continue }
-        const { title, publisher, category, privacy } = app
-        for (const [k, v] of Object.entries({ title, publisher, category, privacy })) {
+        const { title, publisher, category, free, privacy } = app
+        for (const [k, v] of Object.entries({ title, publisher, category, free, privacy })) {
           if (p.store && p.store[k] !== v) console.log(`~ ${p.id}: ${k} on Google Play is now "${v}" (saved: "${p.store[k]}")`)
         }
-        if (write) p.store = { title, publisher, category, privacy, verified: today }
+        if (write) p.store = { title, publisher, category, free, privacy, verified: today }
       } else if (!(await opens(url))) dead.push(`${p.id}: ${label} ${url}`)
     } catch (e) {
       console.warn(`? ${p.id}: ${label} couldn't be checked (${e.message})`)

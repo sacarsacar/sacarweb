@@ -34,6 +34,15 @@ const sectionsOf = (details = []) =>
     return acc
   }, [])
 
+/** [width, height] from a WebP header, so pages can reserve the space before an image loads. */
+const webpSize = (file) => {
+  const b = readFileSync(file)
+  const type = b.toString('latin1', 12, 16)
+  if (type === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]
+  if (type === 'VP8L') return [1 + (b.readUInt32LE(21) & 0x3fff), 1 + ((b.readUInt32LE(21) >> 14) & 0x3fff)]
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]
+}
+
 const projects = rawProjects.map((p) => {
   const folder = folderOf(p.image)
   const cover = p.image ? basename(p.image).replace(/\.(png|jpe?g|webp)$/i, '') : null
@@ -77,6 +86,7 @@ const projects = rawProjects.map((p) => {
     cover: images[0] ?? null,
     siteShot,
     images,
+    imageSizes: [], // filled below, once every source file is known to exist
   }
 })
 const ordered = [...projects.filter((p) => p.shipped), ...projects.filter((p) => !p.shipped)]
@@ -96,6 +106,9 @@ if (missing.length) {
   console.error(`export-projects: ${missing.length} referenced file(s) missing:\n  ${missing.join('\n  ')}`)
   process.exit(1)
 }
+
+const sourceOf = Object.fromEntries(copies.map(([src, dest]) => [dest, join(root, src)]))
+for (const p of projects) p.imageSizes = p.images.map((dest) => webpSize(sourceOf[dest]))
 
 const playCount = rawProjects.filter((p) => p.play).length
 const count = (pl) => projects.filter((p) => p.platforms.includes(pl)).length
@@ -200,7 +213,7 @@ All paths inside the JSON files are relative to this folder. Images are WebP (mi
 - \`id\` — stable identifier (also the image folder name).
 - \`slug\`, \`page\` — address of the case-study page (\`/projects/<slug>\`), and whether there is enough written for one.
 - \`role\`, \`store\`, \`updated\` — the owner's role on work projects; facts read from the store listing
-  (title, publisher, category, privacy policy, date checked); date the text last changed. Each can be null.
+  (title, publisher, category, free or not, privacy policy, date checked); date the text last changed. Each can be null.
 - \`title\`, \`category\` — name and a short descriptor ("Music player", "Flutter package").
 - \`kind\` — \`app\` | \`game\` | \`package\` (a Flutter package on pub.dev).
 - \`status\` — \`completed\` | \`in-progress\`; \`shipped\` is \`status === "completed"\`.
@@ -214,7 +227,7 @@ All paths inside the JSON files are relative to this folder. Images are WebP (mi
   paragraphs, and \`heading\` is null for text before the first heading. Treat it as prose, not a strict outline.
 - \`links\` — \`[{ label, url }]\`: live site / browser game, Google Play, App Store, pub.dev, source code.
 - \`cover\` — the main image (also \`images[0]\`), or null. \`siteShot\` — the live-site screenshot, or null.
-- \`images\` — every image for the project, cover first.
+- \`images\` — every image for the project, cover first. \`imageSizes\` — their \`[width, height]\`, same order.
 
 Projects without images (text only in the source data): ${noGraphics.join(', ') || 'none'}.
 

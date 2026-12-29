@@ -48,7 +48,7 @@ for (const [i, url] of app.screenshots.slice(0, 8).entries()) {
   names.push(name)
 }
 
-const { title, publisher, category, privacy } = app
+const { title, publisher, category, free, privacy } = app
 const today = new Date().toISOString().slice(0, 10)
 projects.push({
   id,
@@ -65,7 +65,7 @@ projects.push({
   platforms: ['mobile'],
   context: 'personal',
   contextAssumed: true,
-  store: { title, publisher, category, privacy, verified: today },
+  store: { title, publisher, category, free, privacy, verified: today },
 })
 if (names.length) shots[id] = names
 save('projects.json', projects)

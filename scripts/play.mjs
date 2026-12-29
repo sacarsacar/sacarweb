@@ -21,6 +21,7 @@ export function parseListing(html) {
     title: decode(app.name),
     publisher: decode(app.author?.name ?? ''),
     category: app.applicationCategory,
+    free: Number(app.offers?.[0]?.price) === 0,
     privacy: privacy ? decode(privacy) : null,
     description: decode(app.description ?? ''),
     screenshots: [...new Set(
