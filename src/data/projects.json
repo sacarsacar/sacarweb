@@ -7,7 +7,6 @@
   "featured": true,
   "image": "/assets/projects-screenshots/drop/screen-1.webp",
   "play": "https://play.google.com/store/apps/details?id=com.gcc.drop",
-  "appStore": "https://apps.apple.com/np/app/drop-community-engagement-app/id6755708377",
   "frontend": [
    "flutter",
    "dart",
@@ -21,7 +20,7 @@
    "firebase"
   ],
   "backend": [],
-  "summary": "A community engagement platform for real-world events: everyone at a hackathon, wedding or festival captures into one shared, live space instead of their own camera roll. Flutter on iOS and Android, offline-first and real-time, with a custom native camera stack — about 383k lines of Dart, live on the App Store and Google Play.",
+  "summary": "A community engagement platform for real-world events: everyone at a hackathon, wedding or festival captures into one shared, live space instead of their own camera roll. Flutter on iOS and Android, offline-first and real-time, with a custom native camera stack — about 383k lines of Dart, live on Google Play.",
   "details": [
    "Built around a shared space",
    "The things people organise together are captured by everyone who was there, not by one person's phone. So Drop is not a personal timeline: it is a set of shared spaces a community fills in together, and a map of those spaces in the real world.",

@@ -125,7 +125,7 @@ const profileOut = {
   // The main site's About text. This site has its own, in src/sections/About.jsx.
   about: [
     `I’m ${profile.name}, a Flutter developer from ${profile.place}. I build cross-platform apps that ship — ${playCount} on Google Play, from a system-wide audio equalizer to a physics game running Box2D natively and in the browser, plus Flutter packages on pub.dev.`,
-    'Right now I’m the sole mobile engineer at Drop, a real-time social platform on the App Store and Google Play; before that I was a Flutter developer at NNine Solution. Mostly Flutter on the front, with Node, Django, FastAPI or Go behind it — and the network is the first thing I design around, because it’s the first thing to fail.',
+    'Right now I’m the sole mobile engineer at Drop, a real-time social platform on Google Play; before that I was a Flutter developer at NNine Solution. Mostly Flutter on the front, with Node, Django, FastAPI or Go behind it — and the network is the first thing I design around, because it’s the first thing to fail.',
   ],
   focus: [
     { title: 'Cross-platform apps', text: `One Flutter codebase across Android, iOS, web and desktop — ${count('mobile')} mobile, ${count('web')} web and ${count('desktop')} desktop projects so far.` },
