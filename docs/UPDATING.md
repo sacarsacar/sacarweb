@@ -29,7 +29,7 @@ sacarweb/src/data/*.json   ← the only place where content is edited
    npm run preview &                                   npx next start -p 3000 &
    npm run check:seo -- http://localhost:4173          # from sacarweb: npm run check:seo -- http://localhost:3000
    ```
-   And look at the changed pages: phone and desktop, light and dark.
+   And look at the changed pages: phone (390 px) and desktop, light and dark. Nothing may scroll sideways or be cut off.
 6. Commit, push the branch, open a pull request in each repo. **Merging to `main` puts it live**, so that is the owner's step.
    Merge `sakar_website` first: `sacarweb` links to its pages.
 7. After it is live: `npm run check:seo -- https://www.sakarc.com.np` and `-- https://sakarchaulagain.com.np`. For a new page,
@@ -95,6 +95,12 @@ only. The sentence about the current job in the About text is in `scripts/export
 
 Copy `content/notes/_template.md` to `content/notes/<address>.md` and write. The build makes the page, the list at `/notes/`, the
 sitemap entry and the link in the footer. Files that start with `_` stay unpublished.
+
+### A technology or an everyday tool
+
+Technologies come from the projects: put the key into a project's `frontend` or `backend`, and both sites count it by themselves.
+Tools that no project lists (Git, Xcode …) are in `src/data/skills.json`. A new one shows its first letter until it gets an icon:
+`src/data/icons.js` here, `STACK_ICONS` in `src/data/projects.tsx` of `sakar_website`.
 
 ### Name, e-mail, social links
 
