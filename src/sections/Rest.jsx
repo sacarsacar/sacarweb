@@ -57,7 +57,7 @@ function TechGrid({ items }) {
           {t.tagline && (
             <span
               role="tooltip"
-              className="tech-tip pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[15rem]
+              className="tech-tip pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[calc(100%+2.5rem)]
                          -translate-x-1/2 rounded-md border border-line bg-raised px-3 py-1.5
                          text-xs text-muted opacity-0 transition-opacity group-hover:opacity-100"
             >
