@@ -105,8 +105,9 @@ Tools that no project lists (Git, Xcode …) are in `src/data/skills.json`. A ne
 ### Name, e-mail, social links
 
 `profile` in `src/data/shared.js`, and `src/data/socials.json`. They feed both sites and their structured data.
-A new e-mail address also needs a new `FORM_ID` in `src/sections/Rest.jsx`: FormSubmit sends one when the first message to the
-address is confirmed. Then send yourself a test message through both contact forms.
+The public e-mail address only forwards (Cloudflare → `sakarc.com.np` → Email Routing). Never write the private inbox into this
+repository. The contact forms don't use the public address: here it is `FORM_ID` in `src/sections/Rest.jsx`, in `sakar_website` it
+is `INBOX` in `src/app/api/send/route.ts`. After a change, send yourself a message through both forms.
 
 ## Rules for the text
 

@@ -250,7 +250,7 @@ Everything else is a real file, so **no host needs rewrite or SPA-fallback rules
 
 ### Contact form (FormSubmit)
 
-`ContactForm` in `src/sections/Rest.jsx` posts JSON to `https://formsubmit.co/ajax/<FORM_ID>`, FormSubmit's alias for `profile.email`, and reports real success or failure.
+`ContactForm` in `src/sections/Rest.jsx` posts JSON to `https://formsubmit.co/ajax/<FORM_ID>`, FormSubmit's alias for the private inbox, and reports real success or failure.
 
 - A hidden `_honey` field catches bots.
 - Without JavaScript, the plain form POSTs to the non-AJAX endpoint.

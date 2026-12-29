@@ -7,7 +7,7 @@ export const profile = {
   name: 'Sakar Chaulagain',
   role: 'Flutter Developer',
   place: 'Kathmandu, Nepal',
-  email: 'sakarchaulagain1@gmail.com',
+  email: 'info@sakarc.com.np', // forwarded by Cloudflare Email Routing; the private inbox is never named here
   thesis: 'Apps that keep working when the network doesn’t.',
   cv: '/cv.pdf',
 }

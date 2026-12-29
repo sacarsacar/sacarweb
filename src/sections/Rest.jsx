@@ -241,8 +241,8 @@ export function Contact() {
  * real, not guessed. One-time setup: the first message sent to a new address
  * triggers an "Activate form" email; until that link is clicked nothing is
  * forwarded. Without JS the plain form POST still reaches the same inbox.
- * The id is FormSubmit's alias for profile.email (issued on activation), so the
- * address isn't in the form endpoint. A new address needs a new alias.
+ * The id is FormSubmit's alias for the private inbox (issued on activation), so
+ * that address isn't public. It is independent of profile.email.
  */
 const FORM_ID = '9cd6fe97124d920bdfe944153997655d'
 const MAIL_TO = `https://formsubmit.co/${FORM_ID}`
