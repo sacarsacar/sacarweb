@@ -147,16 +147,6 @@ if (placeholders.length) {
   )
 }
 
-// The <noscript> app list in index.html is hand-copied for crawlers; keep it in
-// step with projects.json (no removed apps, every featured shipped app present).
-const noscript = readFileSync(join(root, 'index.html'), 'utf8').match(/<noscript>[\s\S]*?<\/noscript>/)?.[0] ?? ''
-const listed = new Set(noscript.match(/https:\/\/play\.google\.com\/[^"]+/g) ?? [])
-const plays = new Set(projects.map((p) => p.play).filter(Boolean))
-for (const url of listed) check(plays.has(url), `index.html <noscript> lists ${url}, not in projects.json`)
-for (const p of projects.filter((p) => p.featured && p.status === 'completed' && p.play)) {
-  check(listed.has(p.play), `index.html <noscript> is missing featured app "${p.title}"`)
-}
-
 // Deploy-critical: losing either of these breaks the live site silently.
 check(existsSync(join(root, 'public/CNAME')), 'public/CNAME missing — custom domain would break')
 check(

@@ -167,7 +167,7 @@ export default function App() {
               project={active}
               index={index}
               total={railProjects.length}
-              onOpen={() => openProject(active)}
+              onOpen={openProject}
             />
           </div>
 

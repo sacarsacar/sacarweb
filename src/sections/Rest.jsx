@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { technologies, miniByCategory, profile, socials, NAV, techIcon } from '../data'
+import { technologies, miniByCategory, profile, socials, NAV, techIcon, MAIN_SITE, hasNotes } from '../data'
 import { ICONS } from '../data/icons'
 import { Reveal } from '../Reveal'
 import { BrandIcon } from './Profiles'
@@ -145,6 +145,7 @@ export function Archive() {
           </ul>
         </div>
       ))}
+      <a href="/legacy/mini-projects/" className="chip mt-10">The original page, with pictures</a>
     </section>
   )
 }
@@ -226,9 +227,8 @@ export function Contact() {
         <a href="#work" className="chip justify-self-start sm:justify-self-end">Back to top ↑</a>
         <p className="label flex flex-wrap items-center gap-x-4 gap-y-1 sm:col-span-2">
           <span>© {new Date().getFullYear()} {profile.name}</span>
-          <a href="https://sakarc.com.np" target="_blank" rel="noopener noreferrer" className="py-2 hover:text-accent">
-            sakarc.com.np ↗
-          </a>
+          <a href={MAIN_SITE} className="py-2 hover:text-accent">Portfolio and app pages: sakarc.com.np ↗</a>
+          {hasNotes && <a href="/notes/" className="py-2 hover:text-accent">Notes</a>}
         </p>
       </footer>
     </section>

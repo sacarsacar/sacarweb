@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { experience, hasPlaceholderExperience, mapUrl } from '../data'
+import { experience, hasPlaceholderExperience, mapUrl, MAIN_SITE } from '../data'
 import { Reveal } from '../Reveal'
 import { TechChip } from './Rest'
+import { caseStudyLink } from './Work'
 
 const MONTH = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 }
 
@@ -17,9 +17,7 @@ function duration(period) {
   return [y && `${y} yr${y > 1 ? 's' : ''}`, mo && `${mo} mo${mo > 1 ? 's' : ''}`].filter(Boolean).join(' ')
 }
 
-const SHOW = 3 // highlights visible on phones before "Show all"
-
-/** Work history as a timeline: when on the left, what was done on the right. */
+/** Work history as a timeline. What was done in each role is told on the main site, once. */
 export function Experience({ onOpenProject }) {
   if (!experience.length) return null
 
@@ -50,15 +48,16 @@ export function Experience({ onOpenProject }) {
           <Role key={e.id} e={e} delay={Math.min(i, 3) * 100} onOpenProject={onOpenProject} />
         ))}
       </ol>
+      <Reveal className="mt-12">
+        <a href={`${MAIN_SITE}/#experience`} className="chip">What I did in each role, on sakarc.com.np ↗</a>
+      </Reveal>
     </section>
   )
 }
 
 function Role({ e, delay, onOpenProject }) {
-  const [open, setOpen] = useState(false)
   const current = /present/i.test(e.period ?? '')
   const span = duration(e.period)
-  const highlights = e.highlights ?? []
 
   return (
     <Reveal
@@ -110,31 +109,6 @@ function Role({ e, delay, onOpenProject }) {
 
         {e.summary && <p className="mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-muted">{e.summary}</p>}
 
-        {highlights.length > 0 && (
-          <>
-            <ul className="mt-5 max-w-2xl space-y-2.5">
-              {highlights.map((h, i) => (
-                <li
-                  key={h}
-                  className={`gap-3 text-[0.95rem] leading-relaxed text-muted ${!open && i >= SHOW ? 'hidden md:flex' : 'flex'}`}
-                >
-                  <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                  {h}
-                </li>
-              ))}
-            </ul>
-            {highlights.length > SHOW && (
-              <button
-                onClick={() => setOpen((v) => !v)}
-                aria-expanded={open}
-                className="label mt-3 rounded-full border border-line px-3.5 py-2.5 hover:border-accent hover:text-accent md:hidden"
-              >
-                {open ? 'Show less' : `Show all ${highlights.length}`}
-              </button>
-            )}
-          </>
-        )}
-
         {e.stackLabels?.length > 0 && (
           <ul className="mt-6 flex flex-wrap gap-1.5">
             {e.stackLabels.map((name) => <TechChip key={name} name={name} />)}
@@ -147,8 +121,8 @@ function Role({ e, delay, onOpenProject }) {
             <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {e.linkedProjects.map((p) => (
                 <li key={p.id}>
-                  <button
-                    onClick={() => onOpenProject(p)}
+                  <a
+                    {...caseStudyLink(p, onOpenProject)}
                     className="group flex w-full items-center gap-3 rounded-xl border border-line bg-raised/40 p-2 pr-3 text-left
                                transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-accent"
                   >
@@ -164,7 +138,7 @@ function Role({ e, delay, onOpenProject }) {
                       <span className="label mt-1 block truncate">{p.category}</span>
                     </span>
                     <span aria-hidden className="text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-accent">→</span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>

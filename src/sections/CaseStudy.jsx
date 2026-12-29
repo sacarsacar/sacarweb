@@ -72,11 +72,10 @@ export function CaseStudy({ project, onClose, isDark, onToggleTheme }) {
                   <TechList label="Backend" items={project.backendLabels} />
                 </div>
 
-                {project.links.length > 0 && (
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    {project.links.map((l) => <LinkBtn key={l.href} href={l.href}>{l.label}</LinkBtn>)}
-                  </div>
-                )}
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {project.links.map((l) => <LinkBtn key={l.href} href={l.href}>{l.label}</LinkBtn>)}
+                  {project.caseStudy && <LinkBtn href={project.caseStudy}>Page on sakarc.com.np</LinkBtn>}
+                </div>
               </aside>
 
               <div className="min-w-0">

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Is what the portfolio says about the stores still true? Changes nothing on the web.
- *   npm run check:stores             every project link opens; live apps missing from the portfolio
+ *   npm run check:stores             every project and mini-project link opens; live apps missing from the portfolio
  *   npm run check:stores -- --write  also saves the Play facts as "store" in projects.json
  * Exits 1 on a dead link. Apps missing from the portfolio are listed, not an error.
  */
@@ -12,6 +12,7 @@ import { fetchListing, packageOf, studioApps } from './play.mjs'
 
 const file = join(import.meta.dirname, '../src/data/projects.json')
 const projects = JSON.parse(readFileSync(file, 'utf8'))
+const mini = JSON.parse(readFileSync(join(file, '../mini-projects.json'), 'utf8'))
 const write = process.argv.includes('--write')
 const today = new Date().toISOString().slice(0, 10)
 const dead = []
@@ -44,6 +45,10 @@ for (const p of projects) {
       console.warn(`? ${p.id}: ${label} couldn't be checked (${e.message})`)
     }
   }
+}
+
+for (const { title, url } of mini) {
+  if (!(await opens(url).catch(() => true))) dead.push(`mini project ${title}: ${url}`)
 }
 
 if (write) {

@@ -196,6 +196,9 @@ export const miniByCategory = miniProjects.reduce((acc, m) => {
   return acc
 }, {})
 
+/** Published notes; files starting with "_" are templates and drafts. Pages: scripts/build-pages.mjs. */
+export const hasNotes = Object.keys(import.meta.glob('../../content/notes/[!_]*.md')).length > 0
+
 /** Page sections, in order — the header, the phone menu and the footer all read this. */
 export const NAV = [
   { href: '#index', label: 'Work' },
