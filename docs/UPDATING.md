@@ -106,8 +106,9 @@ Tools that no project lists (Git, Xcode …) are in `src/data/skills.json`. A ne
 
 `profile` in `src/data/shared.js`, and `src/data/socials.json`. They feed both sites and their structured data.
 The public e-mail address only forwards (Cloudflare → `sakarc.com.np` → Email Routing). Never write the private inbox into this
-repository. The contact forms don't use the public address: here it is `FORM_ID` in `src/sections/Rest.jsx`, in `sakar_website` it
-is `INBOX` in `src/app/api/send/route.ts`. After a change, send yourself a message through both forms.
+repository.
+Both contact forms deliver through FormSubmit: `formId` in `src/data/shared.js` is its alias for the private inbox.
+After a change, send yourself a message through both forms.
 
 ## Rules for the text
 

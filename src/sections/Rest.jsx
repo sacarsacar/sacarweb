@@ -241,15 +241,17 @@ export function Contact() {
  * real, not guessed. One-time setup: the first message sent to a new address
  * triggers an "Activate form" email; until that link is clicked nothing is
  * forwarded. Without JS the plain form POST still reaches the same inbox.
- * The id is FormSubmit's alias for the private inbox (issued on activation), so
- * that address isn't public. It is independent of profile.email.
+ * FormSubmit has been down or very slow at times: after 20 seconds the visitor
+ * gets a link that opens their mail app with what they wrote.
  */
-const FORM_ID = '9cd6fe97124d920bdfe944153997655d'
-const MAIL_TO = `https://formsubmit.co/${FORM_ID}`
-const MAIL_TO_AJAX = `https://formsubmit.co/ajax/${FORM_ID}`
+const MAIL_TO = `https://formsubmit.co/${profile.formId}`
+const MAIL_TO_AJAX = `https://formsubmit.co/ajax/${profile.formId}`
+const mailDraft = ({ name, _subject, message }) =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(_subject)}&body=${encodeURIComponent(`${message}\n\n${name}`)}`
 
 function ContactForm() {
   const [state, setState] = useState('idle') // idle | sending | sent | error
+  const [draft, setDraft] = useState('')
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -261,6 +263,7 @@ function ContactForm() {
     try {
       const res = await fetch(MAIL_TO_AJAX, {
         method: 'POST',
+        signal: AbortSignal.timeout(20000),
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           name: data.name,
@@ -275,6 +278,7 @@ function ContactForm() {
       form.reset()
       setState('sent')
     } catch {
+      setDraft(mailDraft(data))
       setState('error')
     }
   }
@@ -318,8 +322,9 @@ function ContactForm() {
       </label>
       {state === 'error' && (
         <p role="alert" className="text-sm leading-relaxed text-signal">
-          Couldn&rsquo;t send — try again, or email me directly at{' '}
-          <a href={`mailto:${profile.email}`} className="underline underline-offset-4">{profile.email}</a>.
+          Your message was not sent. Try again, or{' '}
+          <a href={draft} className="underline underline-offset-4">send it from your mail app</a>{' '}
+          to {profile.email}. Your text is already in it.
         </p>
       )}
       <button
