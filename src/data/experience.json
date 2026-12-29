@@ -7,7 +7,7 @@
     "location": "Kalanki, Kathmandu",
     "address": "Advanced College of Engineering and Management, 14 Bhuwaneshwari Marg, Kathmandu, Bagmati Province 44600",
     "website": "https://dropit.club",
-    "summary": "A real-time social platform where groups share photos and video in shared spaces. A ~383k-line Flutter codebase on iOS and Android, live on Google Play.",
+    "summary": "A real-time social platform where groups share photos and video in shared spaces. A ~383k-line Flutter codebase on iOS and Android, live on the App Store and Google Play.",
     "highlights": [
       "Built the GitLab CI/CD pipeline: every merge ships to TestFlight and Play Internal Testing, with one-click production releases to both stores, using fastlane on a self-hosted Mac runner.",
       "Added a 1-minute preflight stage that catches signing, secret and version errors before a 30-minute build, and a collision-free build-number scheme for dev and prod builds.",
