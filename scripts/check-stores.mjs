@@ -56,7 +56,9 @@ if (write) {
   console.log(`Saved store facts for ${projects.filter((p) => p.store).length} apps.`)
 }
 
-const known = new Set(projects.map((p) => packageOf(p.play)))
+// On the studio's page, but not part of this portfolio.
+const NOT_HERE = ['com.himalayancodeworks.expertmobilesolutions']
+const known = new Set([...projects.map((p) => packageOf(p.play)), ...NOT_HERE])
 const missing = (await studioApps()).filter((id) => !known.has(id))
 if (missing.length) {
   console.log(`\n${missing.length} live on Google Play but not in the portfolio:`)
