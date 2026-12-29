@@ -7,6 +7,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { slugOf } from '../src/data/shared.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'))
@@ -21,9 +22,15 @@ const socials = read('src/data/socials.json')
 const mini = read('src/data/mini-projects.json')
 const skills = read('src/data/skills.json')
 
-check(projects.length === 30, `expected 30 projects, got ${projects.length}`)
-check(mini.length === 15, `expected 15 mini projects, got ${mini.length}`)
-check(skills.length === 30, `expected 30 skills, got ${skills.length}`)
+// Minimums, not exact totals: adding is free, losing content fails. Raise them now and then.
+check(projects.length >= 30, `expected at least 30 projects, got ${projects.length}`)
+check(mini.length >= 15, `expected at least 15 mini projects, got ${mini.length}`)
+check(skills.length >= 30, `expected at least 30 skills, got ${skills.length}`)
+
+// Each project's address on the main site. Two projects can't share one.
+const slugs = projects.map(slugOf)
+for (const s of slugs) check(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s), `slug "${s}": only a-z, 0-9 and single dashes`)
+for (const s of new Set(slugs.filter((s, i) => slugs.indexOf(s) !== i))) check(false, `slug "${s}" is used twice`)
 
 for (const p of projects) {
   check(p.title, `project ${p.id}: missing title`)
@@ -42,6 +49,10 @@ for (const p of projects) {
     check(p.frontend?.length > 0, `project ${p.id}: no frontend stack`)
     check(p.summary || p.details?.length, `project ${p.id}: no written content`)
   }
+
+  // Store facts are read from the listing, never typed: npm run check:stores -- --write
+  check(!p.play || p.store?.title, `project ${p.id}: on Google Play but has no store facts — run npm run check:stores -- --write`)
+  check(!p.updated || /^\d{4}-\d\d-\d\d$/.test(p.updated), `project ${p.id}: updated must be YYYY-MM-DD`)
 
   // The rail renders a phone per featured project — useTexture throws without one.
   check(!p.featured || p.image, `project ${p.id}: featured on the rail but has no image`)
@@ -78,7 +89,7 @@ for (const p of projects.filter((x) => x.live)) {
 }
 
 const shotTotal = Object.values(shots).flat().length
-check(shotTotal === 168, `expected 168 screenshots in manifest, got ${shotTotal}`)
+check(shotTotal >= 168, `expected at least 168 screenshots in manifest, got ${shotTotal}`)
 for (const [folder, names] of Object.entries(shots)) {
   for (const n of names) {
     check(existsSync(join(root, `public/shots/tex/${folder}/${n}.webp`)), `missing texture ${folder}/${n}.webp`)

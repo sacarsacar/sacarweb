@@ -5,38 +5,12 @@ import shots from './shots.json'
 import rawExperience from './experience.json'
 import rawSocials from './socials.json'
 import { HEX } from './icons'
+import { label, folderOf, isHeading, linksOf, caseStudyUrl } from './shared'
 
-/** Source data uses short keys; a few have no skills.json entry (and one is misspelled). */
-const LABEL = {
-  sqlite: 'SQLite', node: 'Node.js', postgres: 'PostgreSQL', hive: 'Hive',
-  auth0: 'Auth0', go: 'Go', sockerio: 'Socket.io', js: 'JavaScript',
-  ts: 'TypeScript', next: 'Next.js', tailwind: 'Tailwind CSS', spline: 'Spline',
-  mongo: 'MongoDB', vite: 'Vite', openai: 'OpenAI', css: 'CSS', html: 'HTML',
-  flutter: 'Flutter', dart: 'Dart', react: 'React', python: 'Python',
-  django: 'Django', docker: 'Docker', express: 'Express', fastapi: 'FastAPI',
-  figma: 'Figma', firebase: 'Firebase',
-  bloc: 'BLoC', provider: 'Provider', justaudio: 'just_audio', kotlin: 'Kotlin',
-  isar: 'Isar', ffmpeg: 'FFmpeg', flame: 'Flame', forge2d: 'Forge2D (Box2D)',
-  openrouter: 'OpenRouter', cloudflare: 'Cloudflare', compose: 'Jetpack Compose',
-  indexeddb: 'IndexedDB', onesignal: 'OneSignal', drift: 'Drift',
-  swift: 'Swift', webrtc: 'WebRTC', s3: 'AWS S3', fastlane: 'fastlane',
-  gitlab: 'GitLab CI', riverpod: 'Riverpod',
-}
-const label = (k) => LABEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1)
-
-/** "/assets/projects-screenshots/x/y.png" -> folder "x". */
-const folderOf = (image) => image?.split('/').filter(Boolean)[2] ?? null
+export { profile, MAIN_SITE } from './shared'
 
 const tex = (folder, name) => `/shots/tex/${folder}/${name}.webp`
 const full = (folder, name) => `/shots/full/${folder}/${name}.webp`
-
-/**
- * details[] interleaves headings and paragraphs — headings came from separate
- * JSX elements in the source bundle and lost their tagging on extraction.
- * ponytail: heuristic split (short, no terminal punctuation = heading).
- * Retag by hand only if a real heading starts getting rendered as body text.
- */
-const isHeading = (s) => s.length < 44 && !/[.!?:]$/.test(s.trim())
 
 /** "Work" = built at a job (Nnine Solution, and the current office projects). */
 export const CONTEXTS = [
@@ -77,13 +51,8 @@ export const projects = rawProjects.map((p) => {
     shipped: p.status === 'completed',
     kind: p.kind ?? 'app',
     org: orgOf(p.id),
-    links: [
-      p.live && { label: p.kind === 'game' ? 'Play in browser' : 'Open site', href: p.live },
-      p.play && { label: 'Google Play', href: p.play },
-      p.appStore && { label: 'App Store', href: p.appStore },
-      p.pub && { label: 'pub.dev', href: p.pub },
-      p.github && { label: 'Source code', href: p.github },
-    ].filter(Boolean),
+    links: linksOf(p).map(({ label, url }) => ({ label, href: url })),
+    caseStudy: caseStudyUrl(p),
     platforms: p.platforms ?? [],
     context: p.context ?? 'personal',
     contextLabel: CONTEXTS.find((c) => c.id === p.context)?.label ?? 'Personal',
@@ -235,12 +204,3 @@ export const NAV = [
   { href: '#stack', label: 'Skills' },
   { href: '#contact', label: 'Contact' },
 ]
-
-export const profile = {
-  name: 'Sakar Chaulagain',
-  role: 'Flutter Developer',
-  place: 'Kathmandu, Nepal',
-  email: 'sakarchaulagain1@gmail.com',
-  thesis: 'Apps that keep working when the network doesn’t.',
-  cv: '/cv.pdf',
-}

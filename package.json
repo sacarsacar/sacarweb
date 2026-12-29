@@ -7,8 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify-content.mjs && node scripts/rail.test.mjs",
-    "export": "node scripts/export-projects.mjs"
+    "verify": "node scripts/verify-content.mjs && node scripts/rail.test.mjs && node scripts/play.test.mjs",
+    "export": "node scripts/export-projects.mjs",
+    "sync": "npm run verify && npm run export && node scripts/sync.mjs",
+    "check:stores": "node scripts/check-stores.mjs",
+    "add-app": "node scripts/add-app.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

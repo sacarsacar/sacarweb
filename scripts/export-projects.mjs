@@ -2,13 +2,13 @@
 /**
  * Builds portfolio-export/: every project, its screenshots and the profile, as a
  * self-contained kit another portfolio (or an AI assistant) can be fed from.
- * Mirrors src/data/index.js (which is Vite-only, so it can't be imported here).
  * Re-runnable: validates every source file first, then wipes and rewrites the folder.
  *   npm run export
  */
 import { readFileSync, writeFileSync, copyFileSync, existsSync, mkdirSync, rmSync, statSync, readdirSync } from 'node:fs'
 import { join, dirname, basename, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { profile, label, folderOf, isHeading, linksOf, slugOf, hasPage } from '../src/data/shared.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(root, 'portfolio-export')
@@ -21,36 +21,8 @@ const experience = read('src/data/experience.json')
 const skills = read('src/data/skills.json')
 const socials = read('src/data/socials.json')
 
-// --- mirrored from src/data/index.js -------------------------------------------
-const LABEL = {
-  sqlite: 'SQLite', node: 'Node.js', postgres: 'PostgreSQL', hive: 'Hive',
-  auth0: 'Auth0', go: 'Go', sockerio: 'Socket.io', js: 'JavaScript',
-  ts: 'TypeScript', next: 'Next.js', tailwind: 'Tailwind CSS', spline: 'Spline',
-  mongo: 'MongoDB', vite: 'Vite', openai: 'OpenAI', css: 'CSS', html: 'HTML',
-  flutter: 'Flutter', dart: 'Dart', react: 'React', python: 'Python',
-  django: 'Django', docker: 'Docker', express: 'Express', fastapi: 'FastAPI',
-  figma: 'Figma', firebase: 'Firebase',
-  bloc: 'BLoC', provider: 'Provider', justaudio: 'just_audio', kotlin: 'Kotlin',
-  isar: 'Isar', ffmpeg: 'FFmpeg', flame: 'Flame', forge2d: 'Forge2D (Box2D)',
-  openrouter: 'OpenRouter', cloudflare: 'Cloudflare', compose: 'Jetpack Compose',
-  indexeddb: 'IndexedDB', onesignal: 'OneSignal', drift: 'Drift',
-  swift: 'Swift', webrtc: 'WebRTC', s3: 'AWS S3', fastlane: 'fastlane',
-  gitlab: 'GitLab CI', riverpod: 'Riverpod',
-}
-const label = (k) => LABEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1)
-const folderOf = (image) => image?.split('/').filter(Boolean)[2] ?? null
-const isHeading = (s) => s.length < 44 && !/[.!?:]$/.test(s.trim())
 const PLATFORM_LABEL = { mobile: 'Mobile app', web: 'Web app', desktop: 'Desktop' }
 const KIND_LABEL = { app: 'App', game: 'Game', package: 'Package' }
-const profile = {
-  name: 'Sakar Chaulagain',
-  role: 'Flutter Developer',
-  place: 'Kathmandu, Nepal',
-  email: 'sakarchaulagain1@gmail.com',
-  thesis: 'Apps that keep working when the network doesn’t.',
-}
-// --------------------------------------------------------------------------------
-
 const copies = [] // [src, dest relative to OUT]
 const noGraphics = []
 
@@ -82,6 +54,8 @@ const projects = rawProjects.map((p) => {
 
   return {
     id: p.id,
+    slug: slugOf(p),
+    page: hasPage(p),
     title: p.title,
     category: p.category,
     kind: p.kind ?? 'app',
@@ -90,19 +64,16 @@ const projects = rawProjects.map((p) => {
     featured: p.featured === true,
     context: p.context ?? 'personal',
     org: org?.company ?? null,
+    role: p.role ?? org?.role ?? null,
+    store: p.store ?? null,
+    updated: p.updated ?? null,
     platforms: p.platforms ?? [],
     stack: [...new Set([...(p.frontend ?? []), ...(p.backend ?? [])].map(label))],
     frontend: (p.frontend ?? []).map(label),
     backend: (p.backend ?? []).map(label),
     summary: p.summary,
     sections: sectionsOf(p.details),
-    links: [
-      p.live && { label: p.kind === 'game' ? 'Play in browser' : 'Open site', url: p.live },
-      p.play && { label: 'Google Play', url: p.play },
-      p.appStore && { label: 'App Store', url: p.appStore },
-      p.pub && { label: 'pub.dev', url: p.pub },
-      p.github && { label: 'Source code', url: p.github },
-    ].filter(Boolean),
+    links: linksOf(p),
     cover: images[0] ?? null,
     siteShot,
     images,
@@ -132,12 +103,13 @@ const technologies = [...new Set([...projects.flatMap((p) => p.stack), ...skills
   .map((name) => ({ name, projects: projects.filter((p) => p.stack.includes(name)).length }))
   .sort((a, b) => b.projects - a.projects)
 
+const { cv: _sitePath, ...person } = profile
 const profileOut = {
-  ...profile,
+  ...person,
   photo: 'profile/me.webp',
   avatar: 'profile/me-avatar.webp',
   cv: 'profile/cv.pdf',
-  // Copy of the About section in src/sections/About.jsx — update both together.
+  // The main site's About text. This site has its own, in src/sections/About.jsx.
   about: [
     `I’m ${profile.name}, a Flutter developer from ${profile.place}. I build cross-platform apps that ship — ${playCount} on Google Play, from a system-wide audio equalizer to a physics game running Box2D natively and in the browser, plus Flutter packages on pub.dev.`,
     'Right now I’m the sole mobile engineer at Drop, a real-time social platform on the App Store and Google Play; before that I was a Flutter developer at NNine Solution. Mostly Flutter on the front, with Node, Django, FastAPI or Go behind it — and the network is the first thing I design around, because it’s the first thing to fail.',
@@ -226,6 +198,9 @@ All paths inside the JSON files are relative to this folder. Images are WebP (mi
 ## projects.json fields
 
 - \`id\` — stable identifier (also the image folder name).
+- \`slug\`, \`page\` — address of the case-study page (\`/projects/<slug>\`), and whether there is enough written for one.
+- \`role\`, \`store\`, \`updated\` — the owner's role on work projects; facts read from the store listing
+  (title, publisher, category, privacy policy, date checked); date the text last changed. Each can be null.
 - \`title\`, \`category\` — name and a short descriptor ("Music player", "Flutter package").
 - \`kind\` — \`app\` | \`game\` | \`package\` (a Flutter package on pub.dev).
 - \`status\` — \`completed\` | \`in-progress\`; \`shipped\` is \`status === "completed"\`.
