@@ -8,7 +8,7 @@ The playground of **Sakar Chaulagain**, a Flutter developer in Kathmandu, Nepal:
 - Main site: **https://www.sakarc.com.np**, the professional portfolio, is a separate Next.js repo (`sakar_website`). It has a page for every project and the work history in detail. **Its content comes from here**: `npm run sync`.
 - Repo: `sacarsacar/sacarweb`. Pushing to `main` deploys.
 
-It is a single-page Vite + React app. The projects ride a scroll-driven rail of 3D phones (React Three Fiber), each showing a real app screenshot. Below the rail are a filterable index of all projects, About, Experience, Skills, an archive of early web work, and a contact form. The build also writes the page as HTML, so it can be read without JavaScript, and turns Markdown files into notes. There's no backend: content lives in JSON files under `src/data/`, and the contact form posts to FormSubmit.
+It is a single-page Vite + React app. The projects ride a scroll-driven rail of 3D phones (React Three Fiber), each showing a real app screenshot. Below the rail are a filterable index of all projects, About, Experience, Skills, an archive of early web work, and a contact form. The build also writes the page as HTML, so it can be read without JavaScript, and turns Markdown files into notes. There's hardly any backend: content lives in JSON files under `src/data/`, and the contact form posts to a small Cloudflare Worker.
 
 The design spec behind the rebuild is in `docs/superpowers/specs/2026-08-20-3d-portfolio-rebuild-design.md`.
 
@@ -67,7 +67,7 @@ Versions are from `package.json`. The lockfile currently resolves each one to ex
 Outside npm:
 
 - **Fonts:** Google Fonts (Bricolage Grotesque, Inter Tight, Martian Mono), loaded from `index.html`.
-- **Contact form:** [FormSubmit](https://formsubmit.co), which needs no account or key.
+- **Contact form:** a [Cloudflare Worker](https://developers.cloudflare.com/workers/) in `contact-form/`, used by both sites.
 - **CI/CD:** GitHub Actions deploying to GitHub Pages.
 - **DNS:** Cloudflare (see [Deployment](#deployment)).
 
@@ -103,6 +103,7 @@ sacarweb/
 │   ├── sites/<id>.webp, <id>-sm.webp   1280 / 480 px browser captures of projects with a live URL
 │   ├── photos/                    Optional profile photos for socials.json (none are wired up now)
 │   └── legacy/mini-projects/      The old static HTML/CSS/JS archive page, served as-is
+├── contact-form/                  Cloudflare Worker behind both contact forms
 ├── scripts/                       Node scripts: see "Scripts"
 └── src/
     ├── main.jsx                   React root (StrictMode)
@@ -126,7 +127,7 @@ sacarweb/
     │   ├── Profiles.jsx           "Find me" profile nodes; BrandIcon
     │   ├── Experience.jsx         #experience timeline
     │   ├── CaseStudy.jsx          Case-study <dialog> and share button
-    │   └── Rest.jsx               #stack, #archive, #contact (FormSubmit form, footer); TechChip/TechIcon
+    │   └── Rest.jsx               #stack, #archive, #contact (form, footer); TechChip/TechIcon
     ├── assets/pub-dev-logo.svg    Inlined (?raw) on package cards
     └── data/
         ├── projects.json          Every project (the main content)
@@ -248,13 +249,25 @@ Lenis captures wheel events on the document. Any scrollable container inside a d
 
 Everything else is a real file, so **no host needs rewrite or SPA-fallback rules.**
 
-### Contact form (FormSubmit)
+### Contact form (Cloudflare Worker)
 
-`ContactForm` in `src/sections/Rest.jsx` posts JSON to `https://formsubmit.co/ajax/<profile.formId>`, FormSubmit's alias for the private inbox, and reports real success or failure. If FormSubmit is down or takes longer than 20 seconds, the visitor gets a link that opens their mail app with the message filled in.
+`ContactForm` in `src/sections/Rest.jsx`, and the form on sakarc.com.np, post to `profile.formUrl`. That is a small program on
+Cloudflare Workers, [contact-form/worker.mjs](contact-form/worker.mjs), which mails the message to the private inbox. Free, because
+Cloudflare sends to a verified address of the same account at no cost.
 
-- A hidden `_honey` field catches bots.
-- Without JavaScript, the plain form POSTs to the non-AJAX endpoint.
-- One-time setup: the first submission triggers an "Activate form" email to that address, and nothing is forwarded until the link in it is clicked.
+- It accepts the two live sites only, five messages a minute from one visitor, and checks every field. On `localhost` sending fails on purpose.
+- A hidden `_honey` field catches bots. They are told it worked.
+- Without JavaScript, the plain form POST does the same and shows the answer as text.
+- If it fails or takes over 20 seconds, the visitor gets a link that opens their mail app with the message filled in.
+- The inbox is a secret in Cloudflare, never in this repository.
+
+Setting it up or changing it needs `npx wrangler@4 login` once:
+
+| Command | What it does |
+|---|---|
+| `npm run form:deploy` | Puts `contact-form/` online at form.sakarc.com.np |
+| `npm run form:inbox` | Asks for the inbox. It has to be a verified destination address in Cloudflare's Email Routing |
+| `npx wrangler@4 tail portfolio-contact-form` | Shows errors as they happen |
 
 ### Smaller pieces
 
@@ -666,7 +679,7 @@ What is actually implemented:
 | Puppeteer can't launch a browser | Install Brave, or set `CHROME=/path/to/chrome` (for `brand-assets` and `shoot-sites`), or edit the `BRAVE` constant (for `a11y-check` and `shoot`) |
 | `a11y-check` can't connect | It defaults to port 5199. Run `npx vite --port 5199`, or pass `http://localhost:5173/` as the first argument |
 | `cwebp: command not found` | `brew install webp` |
-| Contact form says "Couldn't send" | FormSubmit hasn't been activated for the address (check the inbox for "Activate form"), or the visitor is offline |
+| Contact form says "Your message was not sent" | Look at `npx wrangler@4 tail portfolio-contact-form` while sending. Usual reasons: the inbox isn't a verified destination address any more, or the page isn't one of the two live sites |
 | Push didn't deploy | Only pushes to `main` deploy. Check the Actions tab: a failing `verify` stops the deploy. Make sure every new file under `public/` and `src/` is committed, because verify checks the files on disk in CI |
 | `npm ci` fails in CI | `package-lock.json` is out of sync with `package.json`. Run `npm install` locally and commit the lockfile |
 | Custom domain shows a GitHub 404 or loses HTTPS | Re-enter the domain in Settings → Pages, and check the DNS records and the Cloudflare SSL mode (see [Deployment](#deployment)) |

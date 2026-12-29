@@ -8,7 +8,7 @@ export const profile = {
   role: 'Flutter Developer',
   place: 'Kathmandu, Nepal',
   email: 'info@sakarc.com.np', // forwarded by Cloudflare Email Routing; the private inbox is never named here
-  formId: '9cd6fe97124d920bdfe944153997655d', // FormSubmit's alias for the private inbox; both contact forms post to it
+  formUrl: 'https://form.sakarc.com.np', // contact-form/ on Cloudflare; both contact forms post to it
   thesis: 'Apps that keep working when the network doesn’t.',
   cv: '/cv.pdf',
 }

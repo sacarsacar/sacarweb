@@ -236,18 +236,13 @@ export function Contact() {
 }
 
 /**
- * Messages are emailed to him through FormSubmit (formsubmit.co) — no backend,
- * no account. The AJAX endpoint answers with JSON, so success and failure are
- * real, not guessed. One-time setup: the first message sent to a new address
- * triggers an "Activate form" email; until that link is clicked nothing is
- * forwarded. Without JS the plain form POST still reaches the same inbox.
- * FormSubmit has been down or very slow at times: after 20 seconds the visitor
- * gets a link that opens their mail app with what they wrote.
+ * Posts to our own Worker (contact-form/), which mails the message on. Its status
+ * says whether that worked. Without JS the plain form POST does the same. If it
+ * fails or takes over 20 seconds, the visitor gets a link that opens their mail
+ * app with what they wrote.
  */
-const MAIL_TO = `https://formsubmit.co/${profile.formId}`
-const MAIL_TO_AJAX = `https://formsubmit.co/ajax/${profile.formId}`
-const mailDraft = ({ name, _subject, message }) =>
-  `mailto:${profile.email}?subject=${encodeURIComponent(_subject)}&body=${encodeURIComponent(`${message}\n\n${name}`)}`
+const mailDraft = (data) =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(data.get('subject'))}&body=${encodeURIComponent(`${data.get('message')}\n\n${data.get('name')}`)}`
 
 function ContactForm() {
   const [state, setState] = useState('idle') // idle | sending | sent | error
@@ -257,24 +252,11 @@ function ContactForm() {
     e.preventDefault()
     const form = e.currentTarget
     if (!form.reportValidity()) return
-    const data = Object.fromEntries(new FormData(form))
-    if (data._honey) return setState('sent') // a bot filled the hidden field — drop it quietly
+    const data = new FormData(form)
     setState('sending')
     try {
-      const res = await fetch(MAIL_TO_AJAX, {
-        method: 'POST',
-        signal: AbortSignal.timeout(20000),
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email, // FormSubmit sets this as Reply-To, so replying goes to the visitor
-          message: data.message,
-          _subject: `Portfolio: ${data._subject}`,
-          _template: 'table',
-        }),
-      })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || res.statusText)
+      const res = await fetch(profile.formUrl, { method: 'POST', body: data, signal: AbortSignal.timeout(20000) })
+      if (!res.ok) throw new Error(await res.text())
       form.reset()
       setState('sent')
     } catch {
@@ -300,15 +282,15 @@ function ContactForm() {
   }
 
   return (
-    <form action={MAIL_TO} method="post" onSubmit={onSubmit} className="grid gap-4">
+    <form action={profile.formUrl} method="post" onSubmit={onSubmit} className="grid gap-4">
       <p className="font-display text-2xl leading-tight">Send a message</p>
       {/* Honeypot: invisible to people, irresistible to bots. */}
       <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" label="Your name" autoComplete="name" required />
+        <Field name="name" label="Your name" autoComplete="name" maxLength={100} required />
         <Field name="email" label="Your email" type="email" autoComplete="email" required />
       </div>
-      <Field name="_subject" label="Subject" placeholder="A Flutter app, a backend, a question…" required />
+      <Field name="subject" label="Subject" placeholder="A Flutter app, a backend, a question…" maxLength={200} required />
       <label className="grid gap-1.5">
         <span className="label">Message</span>
         <textarea
@@ -316,6 +298,7 @@ function ContactForm() {
           rows={6}
           required
           minLength={10}
+          maxLength={5000}
           placeholder="What are you building?"
           className="field resize-y rounded-xl border border-line bg-bg px-3.5 py-3 text-fg placeholder:text-muted/60"
         />

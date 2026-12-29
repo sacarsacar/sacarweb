@@ -107,8 +107,8 @@ Tools that no project lists (Git, Xcode …) are in `src/data/skills.json`. A ne
 `profile` in `src/data/shared.js`, and `src/data/socials.json`. They feed both sites and their structured data.
 The public e-mail address only forwards (Cloudflare → `sakarc.com.np` → Email Routing). Never write the private inbox into this
 repository.
-Both contact forms deliver through FormSubmit: `formId` in `src/data/shared.js` is its alias for the private inbox.
-After a change, send yourself a message through both forms.
+Both contact forms deliver through our own Cloudflare Worker in `contact-form/`. The private inbox is a secret there: `npm run form:inbox`
+changes it, `npm run form:deploy` puts a new version online. After a change, send yourself a message through both forms.
 
 ## Rules for the text
 
@@ -125,6 +125,7 @@ After a change, send yourself a message through both forms.
 - `npm run check:stores`: dead links, changed names, missing apps.
 - `npm run check:seo` on both live sites.
 - Search Console, both sites: Pages (anything newly "Not indexed"?), Performance (searches with the name and the app names).
+- Send yourself a message through both contact forms.
 - `npm audit` in both repos. In `sakar_website`, never upgrade the Spline packages (see its README).
 
 ## If something goes wrong after a merge
