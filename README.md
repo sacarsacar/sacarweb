@@ -1,12 +1,14 @@
 # sacarweb
 
-The portfolio of **Sakar Chaulagain**, a Flutter developer in Kathmandu, Nepal.
+The playground of **Sakar Chaulagain**, a Flutter developer in Kathmandu, Nepal: browser games, Flutter packages, live web apps, early work and notes, around a 3D shelf of phones.
+
+**Adding an app, a CV, a job or a note? Follow [docs/UPDATING.md](docs/UPDATING.md).**
 
 - Live: **https://sakarchaulagain.com.np/** (this repo, hosted on GitHub Pages)
-- Second site: **https://sakarc.com.np** is a separate Next.js site, not in this repo. It is linked from the footer and from the JSON-LD `sameAs`.
+- Main site: **https://www.sakarc.com.np**, the professional portfolio, is a separate Next.js repo (`sakar_website`). It has a page for every project and the work history in detail. **Its content comes from here**: `npm run sync`.
 - Repo: `sacarsacar/sacarweb`. Pushing to `main` deploys.
 
-It is a single-page Vite + React app. The projects ride a scroll-driven rail of 3D phones (React Three Fiber), each showing a real app screenshot. Below the rail are a filterable index of all projects, About, Experience, Skills, an archive of early web work, and a contact form. There's no backend: content lives in JSON files under `src/data/`, and the contact form posts to FormSubmit.
+It is a single-page Vite + React app. The projects ride a scroll-driven rail of 3D phones (React Three Fiber), each showing a real app screenshot. Below the rail are a filterable index of all projects, About, Experience, Skills, an archive of early web work, and a contact form. The build also writes the page as HTML, so it can be read without JavaScript, and turns Markdown files into notes. There's no backend: content lives in JSON files under `src/data/`, and the contact form posts to FormSubmit.
 
 The design spec behind the rebuild is in `docs/superpowers/specs/2026-08-20-3d-portfolio-rebuild-design.md`.
 
@@ -38,7 +40,7 @@ npm run dev         # dev server, http://localhost:5173
 npm run verify      # content + rail checks (CI runs this before every deploy)
 npm run build       # production build to dist/
 npm run preview     # serve dist/ locally, http://localhost:4173
-npm run export      # write portfolio-export/ (all project data and graphics)
+npm run sync        # verify, export, and copy the content into ../sakar_website
 ```
 
 Node: CI uses **Node 22**. Vite 8 requires Node `^20.19.0 || >=22.12.0`.
@@ -59,6 +61,7 @@ Versions are from `package.json`. The lockfile currently resolves each one to ex
 | Build | `vite` | ^8.2.2 | Dev server and bundler |
 | Build | `@vitejs/plugin-react` | ^6.1.0 | JSX and fast refresh |
 | CSS | `tailwindcss`, `@tailwindcss/vite` | ^4.3.3 | Tailwind v4, configured in CSS (no `tailwind.config.js`) |
+| Build | `marked` | ^18.4.5 | Notes: Markdown to HTML, at build time only |
 | Tooling | `puppeteer-core` | ^25.8.0 | Dev-only browser scripts. It doesn't bundle a browser, so it uses your local Brave or Chrome |
 
 Outside npm:
@@ -79,13 +82,15 @@ The project deliberately has no router, state library, TypeScript, test framewor
 ```
 sacarweb/
 ├── .github/workflows/static.yml   CI: npm ci → build → verify → deploy dist/ to GitHub Pages (on push to main)
+├── content/notes/                 Notes in Markdown; _template.md shows how. Published at /notes/<name>/
+├── docs/UPDATING.md               How to update both sites, and the rules for the text
 ├── docs/superpowers/specs/        Design spec for the 3D rebuild (positioning and decisions)
-├── index.html                     Meta/OG/Twitter/JSON-LD, pre-paint theme + motion script, <noscript> project list
+├── index.html                     Page shell: fonts, icons, pre-paint theme + motion script. Titles and meta tags: build-pages.mjs
 ├── package.json                   Scripts and dependencies
 ├── vite.config.js                 React + Tailwind plugins, base '/', target es2022, assetsInlineLimit 0
 ├── public/                        Copied verbatim into dist/
 │   ├── CNAME                      sakarchaulagain.com.np
-│   ├── robots.txt, sitemap.xml
+│   ├── robots.txt                 (sitemap.xml and 404.html are written by the build)
 │   ├── og.jpg                     1200×630 share image, rendered by scripts/brand-assets.mjs
 │   ├── favicon.svg                Source icon
 │   ├── favicon.png, apple-touch-icon.png   Rendered from favicon.svg by brand-assets.mjs
@@ -131,7 +136,8 @@ sacarweb/
         ├── socials.json           Profile links
         ├── mini-projects.json     Early web projects (#archive)
         ├── icons.js               Brand SVG paths (Simple Icons, CC0) and brand HEX colours
-        └── index.js               Normalises all of the above; profile, NAV, labels, derived lists
+        ├── shared.js              Profile, labels, link and address rules: used by the site and by the Node scripts
+        └── index.js               Normalises all of the above; NAV, derived lists
 ```
 
 ---
@@ -161,6 +167,14 @@ The canvas stops drawing (`frameloop="never"`) whenever the rail has scrolled ou
 - The camera eases in as `engage` rises and drifts a little toward the pointer.
 - Lines and nodes under the phones form the "local mesh". A node is green for shipped and amber for in progress.
 - `useRailTransform` pushes the rail right on screens ≥1024 px and lifts and shrinks it above the copy on narrow screens.
+
+### HTML at build time
+
+`npm run build` is Vite, then `scripts/build-pages.mjs`. The second part loads `App.jsx` through Vite, renders it to HTML and puts it into `dist/index.html`, so crawlers and visitors without JavaScript get the whole page.
+
+- In the browser, React draws the page again over that HTML (no hydration: theme, clock, motion and WebGL differ per visitor). `Entrance` in `main.jsx` passes on how far the hero's entrance is (`--since`), so it doesn't play twice.
+- Code that runs while rendering must not touch the browser beyond what `build-pages.mjs` stands in for (`matchMedia`, `localStorage`, `document.documentElement`). Effects are fine.
+- Links to a case study are real links to the project's page on sakarc.com.np. A plain click opens the dialog instead (`caseStudyLink` in `Work.jsx`).
 
 ### Loading: static first, 3D on idle
 
@@ -212,7 +226,7 @@ Lenis captures wheel events on the document. Any scrollable container inside a d
 
 ### Theme and motion preferences, set before first paint
 
-- An inline script in `index.html` sets `<html data-theme>` from `localStorage.theme`, falling back to `prefers-color-scheme`. It sets `<html data-motion>` from `localStorage.motion`, falling back to `prefers-reduced-motion`. Doing this before first paint avoids a flash of the wrong theme and any animation before React loads.
+- An inline script in `index.html` sets `<html data-theme>` from `localStorage['theme-choice']`, falling back to `prefers-color-scheme`. It sets `<html data-motion>` from `localStorage.motion`, falling back to `prefers-reduced-motion`. Doing this before first paint avoids a flash of the wrong theme and any animation before React loads.
 - `useMotion` keeps `data-motion` in sync. The header's sparkle button (on phones, the menu's "Animations" row) overrides the OS setting and is saved to `localStorage`. `motionOff()` is the single check the rest of the code uses.
 - **Animations off** means:
   - no 3D rail, no Lenis, no cursor ring;
@@ -232,7 +246,7 @@ Lenis captures wheel events on the document. Any scrollable container inside a d
 - The id match is case-insensitive.
 - The case study's **Share** button uses the native share sheet on touch devices. Elsewhere it copies the link, and falls back to `prompt()` if clipboard access is blocked.
 
-All routing is hash-based, so **no host needs rewrite or SPA-fallback rules.**
+Everything else is a real file, so **no host needs rewrite or SPA-fallback rules.**
 
 ### Contact form (FormSubmit)
 
@@ -272,11 +286,14 @@ An array of objects. Field order doesn't matter, and array order is the authored
 | `kind` | no | `app` (default), `game` or `package`. The primary filter tabs. Packages without an image show a pub.dev card with `flutter pub add <title>` |
 | `featured` | no | `true` puts the project on the **3D rail**. It must have an `image` whose texture exists (verify enforces this, and `useTexture` would throw otherwise). The first three featured projects with textures form HeroStill |
 | `image` | no | Cover screenshot, in the legacy path format `/assets/projects-screenshots/<folder>/<file>.<ext>`. **`<folder>` (the third path segment) is the screenshot folder.** The texture used is `/shots/tex/<folder>/<file>.webp`, whatever extension is written here. With no image, the index shows a placeholder card |
-| `frontend`, `backend` | `frontend` yes (unless `placeholder`) | Short tech keys (`flutter`, `bloc`, `sockerio`…). The `LABEL` map in `index.js` turns them into display names. An unknown key gets its first letter capitalised. The two lists are merged and deduped into `stack` |
+| `frontend`, `backend` | `frontend` yes (unless `placeholder`) | Short tech keys (`flutter`, `bloc`, `sockerio`…). The `LABEL` map in `shared.js` turns them into display names. An unknown key gets its first letter capitalised. The two lists are merged and deduped into `stack` |
 | `summary` | `summary` or `details` | One paragraph: rail panel text and case-study lead |
 | `details` | | Array of strings. Headings and paragraphs are interleaved, and a string is treated as a **heading** if it is under 44 characters and doesn't end in `. ! ? :` |
 | `live` | no | Live web URL: an "Open site" (or, for games, "Play in browser") link, plus an entry in the live-sites coverflow. **Requires** `public/sites/<id>.webp` and `<id>-sm.webp` (run `scripts/shoot-sites.mjs <id>`) |
 | `play`, `appStore`, `pub`, `github` | no | Store, pub.dev and source links, shown as chips in this order after `live` |
+| `slug` | no | Address of the project's page on sakarc.com.np, `/projects/<slug>`. Without it, the `id`. Never change one that is live |
+| `store` | with `play` | Facts from the Google Play listing (title, publisher, category, free, privacy policy, date checked). Written by `npm run check:stores -- --write`, never by hand |
+| `updated` | no | `YYYY-MM-DD` of the last real change to the text. Shown on the project's page and in its sitemap |
 | `placeholder` | no | Shows "Case study soon" and relaxes the stack and content checks. Verify prints a warning |
 | `contextAssumed` | no | Marks `context` as unconfirmed. Verify prints a warning |
 
@@ -293,20 +310,20 @@ Derived in `index.js` (not stored):
 
 ### How to add or edit a project
 
+For an app on Google Play, `npm run add-app -- <package>` does steps 1 to 3: see [docs/UPDATING.md](docs/UPDATING.md). By hand:
+
 1. **Screenshots.** Pick a folder name and export each screen as WebP twice:
    - `public/shots/tex/<folder>/<name>.webp` at 512 px wide;
    - `public/shots/full/<folder>/<name>.webp` at 900 px wide.
 
-   No script generates these. With `cwebp` installed (`brew install webp`), for example: `cwebp -q 80 -resize 512 0 in.png -o tex.webp` and `-resize 900 0` for the full size.
+   With `cwebp` installed (`brew install webp`), for example: `cwebp -q 80 -resize 512 0 in.png -o tex.webp` and `-resize 900 0` for the full size.
 2. **`shots.json`.** Add `"<folder>": ["name1", "name2", …]`. The order is the gallery order, and a gallery only renders when there are at least two screens.
 3. **`projects.json`.** Add the entry. Set `image` to `/assets/projects-screenshots/<folder>/<cover-name>.webp`, choose `status`, `context`, `platforms` and `kind`, and add `featured: true` if it belongs on the rail. Every featured project adds one full screen of scroll.
-4. **New tech key?** If the auto-capitalised fallback is wrong, add it to `LABEL` in `src/data/index.js`, and to the copy of `LABEL` in `scripts/export-projects.mjs`. For a logo, add a `TECH_ICON` entry and an `ICONS`/`HEX` entry in `src/data/icons.js`. Otherwise a monogram is drawn.
+4. **New tech key?** If the auto-capitalised fallback is wrong, add it to `LABEL` in `src/data/shared.js`. For a logo, add a `TECH_ICON` entry and an `ICONS`/`HEX` entry in `src/data/icons.js`. Otherwise a monogram is drawn.
 5. **Live URL?** Run `node scripts/shoot-sites.mjs <id>`.
 6. **Built at a job?** Add the id to that role's `projects` in `experience.json`.
-7. **Bump the pinned totals** in `scripts/verify-content.mjs`. It asserts exact counts of projects, mini projects, skills and screenshots, so any addition fails verify until the numbers match.
-8. If the project is featured and shipped, add it to the `<noscript>` list in `index.html`, which is maintained by hand.
-9. Re-render the share image so its counts update: `node scripts/brand-assets.mjs`.
-10. Run `npm run verify`, then `npm run dev` and check the rail, the index card and the case study.
+7. Re-render the share image so its counts update: `node scripts/brand-assets.mjs`.
+8. Run `npm run verify`, then `npm run dev` and check the rail, the index card and the case study. Then `npm run sync`.
 
 ### `shots.json`
 
@@ -323,7 +340,8 @@ One object per role, newest first.
 | `period` | `"Mon YYYY — Mon YYYY"` or `"Mon YYYY — Present"`. The duration ("1 yr 4 mos", counted inclusively) is computed from it. `Present` marks the current role: a "Current" badge, a pinging node, and the About card |
 | `location`, `address` | `location` is the visible text. `address` (or `location`) feeds a Google Maps search link, with no API key |
 | `website` | Company link |
-| `summary`, `highlights[]` | Body text. On phones the first 3 highlights show, followed by "Show all" |
+| `summary` | Body text |
+| `highlights[]` | What was done in the role. Shown on sakarc.com.np only; this site links there |
 | `stack` | Optional short tech keys. Without it, the stack is the union of the linked projects' stacks |
 | `projects` | Project ids. These render as "Projects from this role" and set each project's `org` |
 | `placeholder` | Optional. Renders a visible "Details pending" notice, and verify warns |
@@ -348,11 +366,11 @@ One object per role, newest first.
 
 | Copy | Location |
 |---|---|
-| Name, role, place, email, one-line thesis, CV path | `profile` in `src/data/index.js` |
+| Name, role, place, email, one-line thesis, CV path | `profile` in `src/data/shared.js` |
 | Hero | `App.jsx` |
-| About paragraphs and the "What I do" cards | `src/sections/About.jsx`. The text is also copied into `scripts/export-projects.mjs`, so update both |
+| About paragraphs and the "What I do" cards | `src/sections/About.jsx`. The main site's About text is a different one, in `scripts/export-projects.mjs` |
 | Contact headline, footer | `src/sections/Rest.jsx` |
-| `<noscript>` list and all meta tags | `index.html` |
+| Titles, descriptions, share previews, structured data, 404 text | `scripts/build-pages.mjs` |
 
 ---
 
@@ -361,10 +379,14 @@ One object per role, newest first.
 | Command | What it does | Needs |
 |---|---|---|
 | `npm run dev` | Vite dev server (`http://localhost:5173` by default) | |
-| `npm run build` | Production build into `dist/` (copies `public/` in) | |
+| `npm run build` | Production build into `dist/`: Vite, then `build-pages.mjs` (HTML, notes, 404, sitemap) | |
 | `npm run preview` | Serves `dist/` (`http://localhost:4173`) | A build |
-| `npm run verify` | `verify-content.mjs`, then `rail.test.mjs`. Exits non-zero on failure | Node only |
-| `npm run export` | `export-projects.mjs` writes `portfolio-export/` | Node only |
+| `npm run verify` | `verify-content.mjs`, `rail.test.mjs`, `play.test.mjs`. Exits non-zero on failure | Node only |
+| `npm run check:stores [-- --write]` | Opens every project link; lists live Google Play apps missing here. `--write` saves the listing's facts as `store` | Network, Chrome (or `CHROME=…`) |
+| `npm run add-app -- <package> [id]` | Starts an entry from a Google Play listing, with screenshots | Network, `cwebp` |
+| `npm run export` | `export-projects.mjs` writes `portfolio-export/` (git-ignored) | Node only |
+| `npm run sync [-- <folder>]` | `verify`, `export`, then copies the content into `../sakar_website` | That repo next to this one |
+| `npm run check:seo -- <address>` | Reads a site like a crawler: titles, descriptions, canonicals, headings, structured data, sitemap, links, 404 | A running site |
 | `node scripts/brand-assets.mjs` | Renders `public/og.jpg`, `favicon.png` and `apple-touch-icon.png` | Brave at the default macOS path or `CHROME=/path/to/chrome`, plus network (Google Fonts) |
 | `node scripts/shoot-sites.mjs [id …]` | Captures `public/sites/<id>.webp` + `-sm.webp` for live projects (all of them if no ids are given) | Brave or `CHROME=…`, `cwebp`, network |
 | `node scripts/fetch-avatars.mjs` | Refreshes `public/photos/github.webp` from GitHub | Network, `cwebp` |
@@ -377,7 +399,7 @@ One object per role, newest first.
 
 It has no dependencies, and CI runs it after the build and before the upload, so a failure blocks the deploy.
 
-**Pinned totals.** The number of projects, mini projects, skills, and screenshots in `shots.json` must equal hard-coded values. Bump them when adding content.
+**Totals.** The number of projects, mini projects, skills and screenshots may grow but not fall below the values in the script, so content can't get lost unnoticed.
 
 **Fatal per project.** Every project must have:
 
@@ -388,6 +410,8 @@ It has no dependencies, and CI runs it after the build and before the upload, so
 
 In addition:
 
+- Page addresses (`slug` or `id`) are unique and hold only a-z, 0-9 and dashes.
+- `play` requires `store`. `category` is at most 40 characters.
 - `featured` requires an `image`.
 - An `image` requires its texture to exist in `shots/tex`.
 - The image's folder must have a non-empty `shots.json` entry.
@@ -433,7 +457,7 @@ Renders 6 viewports (360 to 2560 px wide) × both themes × scroll positions. Ov
 npm run export
 ```
 
-`scripts/export-projects.mjs` writes **`portfolio-export/`** at the repo root. It is a self-contained kit for updating another portfolio, by hand or with an AI assistant:
+`scripts/export-projects.mjs` writes **`portfolio-export/`** at the repo root. `npm run sync` copies it into the main site's repo. It also works as a self-contained kit for any other portfolio, by hand or with an AI assistant:
 
 | Output | Contents |
 |---|---|
@@ -446,41 +470,21 @@ npm run export
 
 The script checks that every referenced file exists **before** deleting the previous export, then wipes and rewrites the folder. Don't edit the output: change `src/data/` and re-run.
 
-The script mirrors parts of `src/data/index.js`, because that file is Vite-only and can't be imported from Node. Keep `LABEL`, the heading heuristic and the About text in sync between the two.
-
 ---
 
 ## SEO and sharing
 
-**`index.html`**
+The two sites have different jobs, and each text lives on one of them: app pages and work history on sakarc.com.np, experiments and notes here. Neither redirects to the other.
 
-- `<title>`, meta description, author, keywords, and `<link rel="canonical">` to `https://sakarchaulagain.com.np/`.
-- Per-scheme `theme-color`.
-- SVG and PNG favicons, and an Apple touch icon.
+**Tags.** `scripts/build-pages.mjs` writes title, description, canonical, Open Graph, Twitter card and JSON-LD for every page. The share image is a **JPEG** because LinkedIn ignores WebP.
 
-**Open Graph and Twitter**
+**Structured data.** One `Person` for both sites (`https://www.sakarc.com.np/#person`), built from `shared.js`, `experience.json` and `socials.json`; this `WebSite`; the browser games as an `ItemList`; `BlogPosting` for notes.
 
-- `og:*` and `twitter:card=summary_large_image`.
-- All image URLs are absolute, because crawlers don't resolve relative ones.
-- The image is a **JPEG** because LinkedIn ignores WebP. Its declared size is 1200×630.
+**Sitemap.** `/`, `/legacy/mini-projects/` and the notes, written by the build. Case studies are `#project/<id>` addresses, which crawlers treat as the same page; their real pages are on sakarc.com.np.
 
-**JSON-LD**
+**`public/robots.txt`** allows everything, including AI crawlers, and names the sitemap. There is no `llms.txt`: Google ignores it, and the page itself is readable HTML.
 
-- An `@graph` with a `Person` (job title, Kathmandu address, `worksFor`, and `sameAs` links including sakarc.com.np and the social profiles) and a `WebSite`.
-
-**`<noscript>`**
-
-- A plain list of the featured, shipped apps with store links, plus links to the résumé, the legacy archive, GitHub, LinkedIn and sakarc.com.np, for crawlers that don't run JavaScript.
-- It is maintained by hand and must be kept in step with `projects.json`.
-
-**`public/robots.txt`**
-
-- Allows everything and points to the sitemap.
-
-**`public/sitemap.xml`**
-
-- Lists `/` and `/legacy/mini-projects/` with `lastmod`. Update `lastmod` by hand when content changes.
-- Case studies are `#project/<id>` URLs. Crawlers treat those as the same page, so they aren't listed.
+**Checking:** `npm run check:seo -- https://sakarchaulagain.com.np`.
 
 **`og.jpg`**
 
@@ -502,7 +506,7 @@ The build output is a static folder, so any static host works.
 | Output directory | `dist` |
 | Node version | 22 |
 | Environment variables or secrets | None |
-| Rewrites or redirects | None. Routing is hash-based, and `/legacy/mini-projects/` is a real folder with an `index.html` |
+| Rewrites or redirects | None. Every page is a real file; serve `404.html` for unknown addresses (GitHub Pages does) |
 
 ### How it is deployed today
 
@@ -603,7 +607,7 @@ What is actually implemented:
 
 **The 3D canvas**
 
-- The canvas is decorative. Every project is reachable as a real DOM control: the WorkPanel's "Read the case study" button, and the `#index` grid.
+- The canvas is decorative. Every project is reachable as a real DOM control: the WorkPanel's "Read the case study" link, and the `#index` grid.
 - HeroStill and the scenery are `aria-hidden`.
 - The hero copy and the WorkPanel overlap. Whichever is faded out gets `inert`, so it can't be tabbed into.
 
@@ -654,7 +658,7 @@ What is actually implemented:
 | Rail draws, then goes blank | A WebGL context loss. The canvas rebuilds itself and shows the still meanwhile. If it keeps happening, look for something else creating WebGL contexts (a second `<Canvas>`, or long hot-reload sessions) |
 | A scrollable panel inside a dialog won't wheel-scroll | Add `data-lenis-prevent` to the scrolling element |
 | In-page links jump instead of gliding | Expected when animations are off (Lenis is disabled). Otherwise, check that the target id exists |
-| `npm run verify` fails with `expected N …, got M` | You added or removed content. Bump the pinned count in `scripts/verify-content.mjs` |
+| `npm run verify` fails with `expected at least N …, got M` | Content went missing. If that is on purpose, lower the number in `scripts/verify-content.mjs` |
 | `missing texture public/shots/tex/<folder>/<file>.webp` | `image`'s folder or file name doesn't match a file in `shots/tex`. The extension in `image` is ignored, and `.webp` is assumed |
 | `featured on the rail but has no image` | Give it an `image`, or remove `featured` |
 | `missing public/sites/<id>.webp` | The project has `live`. Run `node scripts/shoot-sites.mjs <id>` |
@@ -666,7 +670,6 @@ What is actually implemented:
 | Push didn't deploy | Only pushes to `main` deploy. Check the Actions tab: a failing `verify` stops the deploy. Make sure every new file under `public/` and `src/` is committed, because verify checks the files on disk in CI |
 | `npm ci` fails in CI | `package-lock.json` is out of sync with `package.json`. Run `npm install` locally and commit the lockfile |
 | Custom domain shows a GitHub 404 or loses HTTPS | Re-enter the domain in Settings → Pages, and check the DNS records and the Cloudflare SSL mode (see [Deployment](#deployment)) |
-| Theme doesn't follow the OS after the first visit | Known issue. `useTheme` writes `localStorage.theme` on mount, so its "follow the OS until the visitor chooses" listener never attaches, and the first visit's choice sticks. Clear the `theme` key to reset. Fixing it means writing to storage only in `toggle` |
 
 ---
 
@@ -687,5 +690,6 @@ What is actually implemented:
 - Keep HeroStill as the default state. The 3D rail replaces it only after a real first frame.
 - Keep `data-lenis-prevent` on dialog scroll containers.
 - Keep `railFrom()` pure, and keep `scripts/rail.test.mjs` passing.
-- Keep the copied code in `scripts/export-projects.mjs` (`LABEL`, the heading heuristic, the About text) in sync with `src/data/index.js` and `About.jsx`.
+- Nothing in a component's render may depend on the browser: the page is also rendered at build time.
+- Follow [docs/UPDATING.md](docs/UPDATING.md) for content. Never edit the copied data in `sakar_website`.
 - Run `npm run verify` before pushing. CI runs it too, and blocks the deploy on failure.
