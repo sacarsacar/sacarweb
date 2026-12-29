@@ -5,14 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-pages.mjs",
     "preview": "vite preview",
-    "verify": "node scripts/verify-content.mjs && node scripts/rail.test.mjs",
-    "export": "node scripts/export-projects.mjs"
+    "verify": "node scripts/verify-content.mjs && node scripts/rail.test.mjs && node scripts/play.test.mjs && node contact-form/worker.test.mjs",
+    "export": "node scripts/export-projects.mjs",
+    "sync": "npm run verify && npm run export && node scripts/sync.mjs",
+    "check:stores": "node scripts/check-stores.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "add-app": "node scripts/add-app.mjs",
+    "form:inbox": "npx wrangler@4 secret put INBOX -c contact-form/wrangler.jsonc",
+    "form:deploy": "npx wrangler@4 deploy -c contact-form/wrangler.jsonc"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.0",
+    "marked": "^18.4.5",
     "puppeteer-core": "^25.8.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.2.2"

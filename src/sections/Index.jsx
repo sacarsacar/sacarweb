@@ -4,7 +4,7 @@ import {
   orderedProjects, KINDS, kindCounts, PLATFORMS, platformCounts, CONTEXTS, contextCounts,
 } from '../data'
 import { Reveal } from '../Reveal'
-import { StatusPill, LinkChips, OrgLine } from './Work'
+import { StatusPill, LinkChips, OrgLine, caseStudyLink } from './Work'
 
 /**
  * A shelf of screens rather than a card grid: the screenshot is the object,
@@ -152,8 +152,8 @@ function fit(e) {
 function Shelf({ p, onOpen }) {
   return (
     <article>
-      <button
-        onClick={() => onOpen(p)}
+      <a
+        {...caseStudyLink(p, onOpen)}
         onPointerMove={tilt}
         onPointerLeave={untilt}
         aria-label={`Read the ${p.title} case study`}
@@ -171,7 +171,7 @@ function Shelf({ p, onOpen }) {
                 // Static file from pub.dev, wordmark recoloured to currentColor — trusted, not user input.
                 dangerouslySetInnerHTML={{ __html: pubLogo }}
               />
-              <code className="break-all font-mono text-[0.7rem] leading-relaxed text-fg">
+              <code className="break-all font-mono text-xs leading-relaxed text-fg">
                 flutter pub add {p.title}
               </code>
             </span>
@@ -200,7 +200,7 @@ function Shelf({ p, onOpen }) {
           {p.title}
         </span>
         <span className="mt-1 block text-sm text-muted">{p.category}</span>
-      </button>
+      </a>
 
       <OrgLine org={p.org} className="mt-1" />
       <LinkChips links={p.links} className="mt-3" />

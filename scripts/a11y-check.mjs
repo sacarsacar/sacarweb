@@ -24,7 +24,7 @@ await new Promise((r) => setTimeout(r, 2000))
 const results = {}
 // First row with a write-up — placeholders are too short to scroll.
 await p.evaluate(() =>
-  [...document.querySelectorAll('#index > ul > li button')]
+  [...document.querySelectorAll('#index > ul > li a.tilt')]
     .find((b) => !b.textContent.includes('Case study soon')).click()
 )
 await new Promise((r) => setTimeout(r, 1200))

@@ -167,7 +167,7 @@ export default function App() {
               project={active}
               index={index}
               total={railProjects.length}
-              onOpen={() => openProject(active)}
+              onOpen={openProject}
             />
           </div>
 
@@ -175,11 +175,12 @@ export default function App() {
           {showRail && (
             <a
               href="#index"
-              className="skip-rail edge-right pointer-events-auto absolute bottom-6 z-20 flex items-center gap-2.5
+              aria-label="Skip to all projects"
+              className="skip-rail edge-right pointer-events-auto absolute bottom-3 z-20 flex items-center gap-2.5
                          rounded-full border border-line bg-bg/70 py-1.5 pl-4 pr-1.5 backdrop-blur-md
                          transition-colors hover:border-accent md:bottom-8"
             >
-              <span className="label text-fg">Skip to all projects</span>
+              <span className="label text-fg">Skip<span className="hidden sm:inline"> to all projects</span></span>
               <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-bg">
                 <svg aria-hidden viewBox="0 0 16 16" className="skip-arrow h-3.5 w-3.5" fill="none"
                   stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -232,7 +233,7 @@ function MobileMenu({ isDark, onToggle, section, reduced, onToggleMotion }) {
         onClick={() => { ref.current?.showModal(); ref.current?.querySelector('[data-close]')?.focus() }}
         aria-label="Open menu"
         aria-haspopup="dialog"
-        className="grid h-10 w-10 place-items-center rounded-full border border-line hover:border-accent md:hidden"
+        className="grid h-11 w-11 place-items-center rounded-full border border-line hover:border-accent md:hidden"
       >
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4">
           <path d="M4 8.5h16M4 15.5h16" />
@@ -257,7 +258,7 @@ function MobileMenu({ isDark, onToggle, section, reduced, onToggleMotion }) {
                 data-close
                 onClick={close}
                 aria-label="Close menu"
-                className="grid h-10 w-10 place-items-center rounded-full border border-line hover:border-accent"
+                className="grid h-11 w-11 place-items-center rounded-full border border-line hover:border-accent"
               >
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4">
                   <path d="M6 6l12 12M18 6L6 18" />

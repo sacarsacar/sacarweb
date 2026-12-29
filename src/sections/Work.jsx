@@ -1,6 +1,19 @@
 import { mapUrl } from '../data'
 import { TechChip } from './Rest'
 
+/**
+ * Props for a link to a case study. A plain click opens it here; without JavaScript, in a new
+ * tab and for search engines the link leads to the project's page on the main site.
+ */
+export const caseStudyLink = (project, onOpen) => ({
+  href: project.caseStudy ?? `#project/${project.id}`,
+  onClick: (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    onOpen(project)
+  },
+})
+
 /** The panel beside the rail. Reads out whichever device is currently centred. */
 export function WorkPanel({ project, index, total, onOpen }) {
   if (!project) return null
@@ -28,13 +41,13 @@ export function WorkPanel({ project, index, total, onOpen }) {
       {project.org && <OrgLine org={project.org} className="pointer-events-auto mt-4" />}
 
       <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button
-          onClick={onOpen}
+        <a
+          {...caseStudyLink(project, onOpen)}
           className="pointer-events-auto border-b-2 border-accent pb-1 font-display text-lg
                      text-fg transition-opacity hover:opacity-60"
         >
           Read the case study →
-        </button>
+        </a>
         <LinkChips links={project.links} className="pointer-events-auto" />
       </div>
     </div>
@@ -52,7 +65,7 @@ export function LinkChips({ links, className = '' }) {
             href={l.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-bg/60 px-3 py-2
+            className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-bg/60 px-3 py-2
                        text-xs font-medium text-fg transition-colors hover:border-accent hover:text-accent"
           >
             {l.label}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { technologies, miniByCategory, profile, socials, NAV, techIcon } from '../data'
+import { technologies, miniByCategory, profile, socials, NAV, techIcon, MAIN_SITE, hasNotes } from '../data'
 import { ICONS } from '../data/icons'
 import { Reveal } from '../Reveal'
 import { BrandIcon } from './Profiles'
@@ -51,13 +51,13 @@ function TechGrid({ items }) {
             <TechIcon t={t} />
             <span className="text-[0.8rem] leading-tight text-fg">{t.name}</span>
             {t.projects > 0 && (
-              <span className="label tracking-[.1em]">{t.projects} {t.projects === 1 ? 'project' : 'projects'}</span>
+              <span className="label">{t.projects} {t.projects === 1 ? 'project' : 'projects'}</span>
             )}
           </div>
           {t.tagline && (
             <span
               role="tooltip"
-              className="tech-tip pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[15rem]
+              className="tech-tip pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[calc(100%+2.5rem)]
                          -translate-x-1/2 rounded-md border border-line bg-raised px-3 py-1.5
                          text-xs text-muted opacity-0 transition-opacity group-hover:opacity-100"
             >
@@ -124,7 +124,7 @@ export function Archive() {
 
       {order.filter((c) => miniByCategory[c]).map((cat) => (
         <div key={cat} className="mt-10">
-          <p className="label">{cat}</p>
+          <p className="label first-letter:uppercase">{cat}</p>
           <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
             {miniByCategory[cat].map((m, i) => (
               <Reveal as="li" key={m.title} delay={Math.min(i, 8) * 45}>
@@ -145,6 +145,7 @@ export function Archive() {
           </ul>
         </div>
       ))}
+      <a href="/legacy/mini-projects/" className="chip mt-10">The original page, with pictures</a>
     </section>
   )
 }
@@ -226,9 +227,8 @@ export function Contact() {
         <a href="#work" className="chip justify-self-start sm:justify-self-end">Back to top ↑</a>
         <p className="label flex flex-wrap items-center gap-x-4 gap-y-1 sm:col-span-2">
           <span>© {new Date().getFullYear()} {profile.name}</span>
-          <a href="https://sakarc.com.np" target="_blank" rel="noopener noreferrer" className="py-2 hover:text-accent">
-            sakarc.com.np ↗
-          </a>
+          <a href={MAIN_SITE} className="py-2 hover:text-accent">Portfolio and app pages: sakarc.com.np ↗</a>
+          {hasNotes && <a href="/notes/" className="py-2 hover:text-accent">Notes</a>}
         </p>
       </footer>
     </section>
@@ -236,45 +236,31 @@ export function Contact() {
 }
 
 /**
- * Messages are emailed to him through FormSubmit (formsubmit.co) — no backend,
- * no account. The AJAX endpoint answers with JSON, so success and failure are
- * real, not guessed. One-time setup: the first message sent to a new address
- * triggers an "Activate form" email; until that link is clicked nothing is
- * forwarded. Without JS the plain form POST still reaches the same inbox.
- * The id is FormSubmit's alias for profile.email (issued on activation), so the
- * address isn't in the form endpoint. A new address needs a new alias.
+ * Posts to our own Worker (contact-form/), which mails the message on. Its status
+ * says whether that worked. Without JS the plain form POST does the same. If it
+ * fails or takes over 20 seconds, the visitor gets a link that opens their mail
+ * app with what they wrote.
  */
-const FORM_ID = '9cd6fe97124d920bdfe944153997655d'
-const MAIL_TO = `https://formsubmit.co/${FORM_ID}`
-const MAIL_TO_AJAX = `https://formsubmit.co/ajax/${FORM_ID}`
+const mailDraft = (data) =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(data.get('subject'))}&body=${encodeURIComponent(`${data.get('message')}\n\n${data.get('name')}`)}`
 
 function ContactForm() {
   const [state, setState] = useState('idle') // idle | sending | sent | error
+  const [draft, setDraft] = useState('')
 
   const onSubmit = async (e) => {
     e.preventDefault()
     const form = e.currentTarget
     if (!form.reportValidity()) return
-    const data = Object.fromEntries(new FormData(form))
-    if (data._honey) return setState('sent') // a bot filled the hidden field — drop it quietly
+    const data = new FormData(form)
     setState('sending')
     try {
-      const res = await fetch(MAIL_TO_AJAX, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email, // FormSubmit sets this as Reply-To, so replying goes to the visitor
-          message: data.message,
-          _subject: `Portfolio: ${data._subject}`,
-          _template: 'table',
-        }),
-      })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || res.statusText)
+      const res = await fetch(profile.formUrl, { method: 'POST', body: data, signal: AbortSignal.timeout(20000) })
+      if (!res.ok) throw new Error(await res.text())
       form.reset()
       setState('sent')
     } catch {
+      setDraft(mailDraft(data))
       setState('error')
     }
   }
@@ -296,15 +282,15 @@ function ContactForm() {
   }
 
   return (
-    <form action={MAIL_TO} method="post" onSubmit={onSubmit} className="grid gap-4">
+    <form action={profile.formUrl} method="post" onSubmit={onSubmit} className="grid gap-4">
       <p className="font-display text-2xl leading-tight">Send a message</p>
       {/* Honeypot: invisible to people, irresistible to bots. */}
       <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" label="Your name" autoComplete="name" required />
+        <Field name="name" label="Your name" autoComplete="name" maxLength={100} required />
         <Field name="email" label="Your email" type="email" autoComplete="email" required />
       </div>
-      <Field name="_subject" label="Subject" placeholder="A Flutter app, a backend, a question…" required />
+      <Field name="subject" label="Subject" placeholder="A Flutter app, a backend, a question…" maxLength={200} required />
       <label className="grid gap-1.5">
         <span className="label">Message</span>
         <textarea
@@ -312,14 +298,16 @@ function ContactForm() {
           rows={6}
           required
           minLength={10}
+          maxLength={5000}
           placeholder="What are you building?"
           className="field resize-y rounded-xl border border-line bg-bg px-3.5 py-3 text-fg placeholder:text-muted/60"
         />
       </label>
       {state === 'error' && (
         <p role="alert" className="text-sm leading-relaxed text-signal">
-          Couldn&rsquo;t send — try again, or email me directly at{' '}
-          <a href={`mailto:${profile.email}`} className="underline underline-offset-4">{profile.email}</a>.
+          Your message was not sent. Try again, or{' '}
+          <a href={draft} className="underline underline-offset-4">send it from your mail app</a>{' '}
+          to {profile.email}. Your text is already in it.
         </p>
       )}
       <button

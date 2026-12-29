@@ -54,7 +54,15 @@
   "platforms": [
    "mobile"
   ],
-  "context": "work"
+  "context": "work",
+  "store": {
+   "title": "Drop-Community Engagement App",
+   "publisher": "Ganesha Computing",
+   "category": "COMMUNICATION",
+   "free": true,
+   "privacy": "https://www.dropit.club/pages/landing/privacy-policy",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "dropit",
@@ -109,7 +117,6 @@
   "featured": true,
   "image": "/assets/projects-screenshots/quickdo/activetask.jpg",
   "play": "https://play.google.com/store/apps/details?id=com.himalayancodeworks.quickdo",
-  "github": "https://github.com/sacarsacar/TO_DO_App",
   "frontend": [
    "flutter",
    "dart",
@@ -139,7 +146,15 @@
   "platforms": [
    "mobile"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "Quick Do",
+   "publisher": "Himalayan CodeWorks",
+   "category": "TOOLS",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/Quick-do_privacy_policy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "localplay",
@@ -178,7 +193,15 @@
   "platforms": [
    "mobile"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "Local Play",
+   "publisher": "Himalayan CodeWorks",
+   "category": "MUSIC_AND_AUDIO",
+   "free": true,
+   "privacy": "https://privacy.himalayancodeworks.com",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "global-equalizer",
@@ -217,7 +240,15 @@
   "platforms": [
    "mobile"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "Global Equalizer",
+   "publisher": "Himalayan CodeWorks",
+   "category": "MUSIC_AND_AUDIO",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/global_equilizer_privacy_policy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "shift-roster-planner",
@@ -256,16 +287,24 @@
   "platforms": [
    "mobile"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "Shift Planner",
+   "publisher": "Himalayan CodeWorks",
+   "category": "PRODUCTIVITY",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/shift_planner_privacy_policy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "N9-attendance",
+  "slug": "n9nrms",
   "title": "N9Nrms",
   "category": "Attendance Platform",
   "status": "completed",
   "featured": false,
   "image": "/assets/projects-screenshots/nnineattendence/attendence_web1.png",
-  "github": "https://github.com/nnine-tech/nnine-attandance-app",
   "frontend": [
    "flutter",
    "dart",
@@ -335,7 +374,15 @@
    "mobile",
    "web"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "GridVerse: 15 Grid Games",
+   "publisher": "Himalayan CodeWorks",
+   "category": "GAME_PUZZLE",
+   "free": true,
+   "privacy": "https://gridverse-hcw.web.app/privacy.html",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "tools-hub",
@@ -373,7 +420,15 @@
   "platforms": [
    "mobile"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "Tools Hub",
+   "publisher": "Himalayan CodeWorks",
+   "category": "TOOLS",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/tools-hub-privacy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "physicsverse",
@@ -415,14 +470,22 @@
    "mobile",
    "web"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "PhysicsVerse: Alien Defense",
+   "publisher": "Himalayan CodeWorks",
+   "category": "GAME_PUZZLE",
+   "free": true,
+   "privacy": "https://physicsverse-hcw.web.app/privacy.html",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "receipts",
   "title": "Receipts",
   "category": "Resume skill verifier",
   "status": "completed",
-  "image": "/assets/projects-screenshots/skillverify/landing1.png",
+  "image": "/assets/projects-screenshots/skillverify/landing2.png",
   "live": "https://skill-verifier.sakarchaulagain1.workers.dev",
   "frontend": [
    "ts",
@@ -494,10 +557,19 @@
   "platforms": [
    "mobile"
   ],
-  "context": "personal"
+  "context": "personal",
+  "store": {
+   "title": "Fancy Keyboard: Fonts & Themes",
+   "publisher": "Himalayan CodeWorks",
+   "category": "PERSONALIZATION",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/fancy-keyboards-privacy-policy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "jhol-momo",
+  "slug": "chwasha-jhol-momo",
   "title": "Chwasha Jhol MOMO",
   "category": "Food Delivery",
   "status": "completed",
@@ -570,7 +642,15 @@
    "web"
   ],
   "context": "personal",
-  "featured": true
+  "featured": true,
+  "store": {
+   "title": "MindVerse: Word & Logic Games",
+   "publisher": "Himalayan CodeWorks",
+   "category": "GAME_WORD",
+   "free": true,
+   "privacy": "https://mindverse-hcw.web.app/privacy.html",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "partyverse",
@@ -610,7 +690,15 @@
    "web"
   ],
   "context": "personal",
-  "featured": true
+  "featured": true,
+  "store": {
+   "title": "PartyVerse: Ludo & Callbreak",
+   "publisher": "Himalayan CodeWorks",
+   "category": "GAME_BOARD",
+   "free": true,
+   "privacy": "https://partyverse-game.web.app/privacy",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "fancy-text",
@@ -646,7 +734,15 @@
    "mobile"
   ],
   "context": "personal",
-  "featured": true
+  "featured": true,
+  "store": {
+   "title": "Fancy Text: Fonts & Symbols",
+   "publisher": "Himalayan CodeWorks",
+   "category": "TOOLS",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/fancy-text-generator-privacy-policy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "quotely",
@@ -681,7 +777,15 @@
    "mobile"
   ],
   "context": "personal",
-  "featured": true
+  "featured": true,
+  "store": {
+   "title": "Quotely: Quotes & Status",
+   "publisher": "Himalayan CodeWorks",
+   "category": "ENTERTAINMENT",
+   "free": true,
+   "privacy": "https://sacarsacar.github.io/quotely-privacy-policy/",
+   "verified": "2026-12-29"
+  }
  },
  {
   "id": "devsim",
@@ -863,7 +967,6 @@
   "status": "completed",
   "featured": false,
   "image": "/assets/projects-screenshots/dairy/landing.jpg",
-  "github": "https://github.com/sacarsacar/diary_6thsem/tree/dev/apps",
   "frontend": [
    "flutter",
    "dart",
@@ -965,12 +1068,12 @@
  },
  {
   "id": "sperium-lounge",
+  "slug": "bhansaghar",
   "title": "BhansaGhar",
   "category": "Restaurant platform",
   "status": "in-progress",
   "featured": false,
   "image": "/assets/projects-screenshots/sperium-lounge/home.jpg",
-  "github": "https://github.com/nnine-tech/sperium-lounge",
   "frontend": [
    "flutter",
    "dart",
@@ -984,7 +1087,7 @@
    "dart",
    "django"
   ],
-  "summary": "BhansaGhar is a restaurant ordering platform for lounges, cafés and small food spots that works offline over the restaurant’s local network or online through the cloud, with WebSocket order updates under 50 ms. Customers join the Wi-Fi, scan a QR code and order from a live menu in their browser, while in local mode the admin device hosts the HTTP and WebSocket server itself.",
+  "summary": "BhansaGhar is a restaurant ordering platform for lounges, cafés and small food spots that works offline over the restaurant’s local network or online through the cloud, with live order updates over WebSockets. Customers join the Wi-Fi, scan a QR code and order from a live menu in their browser, while in local mode the admin device hosts the HTTP and WebSocket server itself.",
   "details": [
    "Built for speed, privacy, and a smooth customer experience, BhansaGhar includes:",
    "Fully offline local ordering — no internet required.",
@@ -1132,7 +1235,6 @@
   "category": "Disaster Management",
   "status": "in-progress",
   "image": "/assets/projects-screenshots/firealertsystem/dashboard.jpg",
-  "github": "https://github.com/sacarsacar/fire-alert-system/tree/dev/frontend/fire_alert_admin",
   "frontend": [
    "flutter",
    "dart",

@@ -1,5 +1,8 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import { profile, projects, technologies, playCount, platformCounts, experience, mapUrl } from '../data'
+import {
+  profile, projects, technologies, playCount, platformCounts, kindCounts, liveSites, miniProjects,
+  experience, mapUrl, MAIN_SITE,
+} from '../data'
 import { Reveal } from '../Reveal'
 import { motionOff } from '../useTheme'
 import { Profiles } from './Profiles'
@@ -9,6 +12,7 @@ import { CopyEmail } from './Rest'
 const shipped = projects.filter((p) => p.shipped).length
 const current = experience.find((e) => /present/i.test(e.period ?? ''))
 const calm = motionOff
+const browserGames = liveSites.filter((p) => p.kind === 'game').length
 
 /** Only numbers that can be counted — each one links to where the evidence is. */
 const STATS = [
@@ -54,22 +58,24 @@ export function About({ onOpenSites }) {
         <div className="min-w-0">
           <Reveal as="p" className="label">About</Reveal>
           <WordReveal
-            text={profile.thesis}
+            text="Where I build things to see if they work."
             className="mt-3 max-w-2xl font-display text-[clamp(1.9rem,4.8vw,3.4rem)] leading-[1.02]"
           />
 
           <Reveal delay={220} className="mt-6 max-w-xl space-y-4 text-[0.98rem] leading-relaxed text-muted">
             <p>
-              I&rsquo;m Sakar Chaulagain, a Flutter developer from {profile.place}. I build
-              cross-platform apps that ship — {playCount} on Google Play, from a system-wide audio
-              equalizer to a physics game running Box2D natively and in the browser, plus Flutter
-              packages on pub.dev.
+              I&rsquo;m Sakar Chaulagain, and this is my playground: {browserGames} games you can play in
+              the browser, {liveSites.length - browserGames} live websites and web apps I built or worked on, and
+              the main projects as phones on a 3D shelf. The phones, the mountains and the moon are drawn in code.
             </p>
             <p>
-              Right now I&rsquo;m the sole mobile engineer at Drop, a real-time social platform on the
-              App Store and Google Play; before that I was a Flutter developer at NNine Solution.
-              Mostly Flutter on the front, with Node, Django, FastAPI or Go behind it — and the network
-              is the first thing I design around, because it&rsquo;s the first thing to fail.
+              It also keeps the beginning: {miniProjects.length} small HTML, CSS and JavaScript projects from
+              2022 and 2023, all still online. After those came Flutter: {playCount} apps on Google Play
+              and {kindCounts.package} packages on pub.dev.
+            </p>
+            <p>
+              The day job, the work history and a page for every app are on my main site,{' '}
+              <a href={MAIN_SITE} className="text-fg underline decoration-line underline-offset-4 hover:text-accent">sakarc.com.np</a>.
             </p>
           </Reveal>
 
@@ -195,7 +201,8 @@ function useKathmanduTime() {
         timeZone: 'Asia/Kathmandu', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true,
       }).formatToParts(new Date()).map((p) => [p.type, p.value])
     )
-  const [t, setT] = useState(fmt)
+  // The page is also rendered once at build time; that moment's time must not be in it.
+  const [t, setT] = useState(() => (import.meta.env.SSR ? { hour: '–', minute: '––', second: '––' } : fmt()))
   useEffect(() => {
     // Only the profile card re-renders on each tick; nothing else reads this.
     const id = setInterval(() => setT(fmt()), 1000)
