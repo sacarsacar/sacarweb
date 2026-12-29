@@ -485,7 +485,7 @@
   "title": "Receipts",
   "category": "Resume skill verifier",
   "status": "completed",
-  "image": "/assets/projects-screenshots/skillverify/landing1.png",
+  "image": "/assets/projects-screenshots/skillverify/landing2.png",
   "live": "https://skill-verifier.sakarchaulagain1.workers.dev",
   "frontend": [
    "ts",
@@ -1087,7 +1087,7 @@
    "dart",
    "django"
   ],
-  "summary": "BhansaGhar is a restaurant ordering platform for lounges, cafés and small food spots that works offline over the restaurant’s local network or online through the cloud, with WebSocket order updates under 50 ms. Customers join the Wi-Fi, scan a QR code and order from a live menu in their browser, while in local mode the admin device hosts the HTTP and WebSocket server itself.",
+  "summary": "BhansaGhar is a restaurant ordering platform for lounges, cafés and small food spots that works offline over the restaurant’s local network or online through the cloud, with live order updates over WebSockets. Customers join the Wi-Fi, scan a QR code and order from a live menu in their browser, while in local mode the admin device hosts the HTTP and WebSocket server itself.",
   "details": [
    "Built for speed, privacy, and a smooth customer experience, BhansaGhar includes:",
    "Fully offline local ordering — no internet required.",

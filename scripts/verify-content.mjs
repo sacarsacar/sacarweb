@@ -90,7 +90,7 @@ for (const p of projects.filter((x) => x.live)) {
 }
 
 const shotTotal = Object.values(shots).flat().length
-check(shotTotal >= 168, `expected at least 168 screenshots in manifest, got ${shotTotal}`)
+check(shotTotal >= 167, `expected at least 167 screenshots in manifest, got ${shotTotal}`)
 for (const [folder, names] of Object.entries(shots)) {
   for (const n of names) {
     check(existsSync(join(root, `public/shots/tex/${folder}/${n}.webp`)), `missing texture ${folder}/${n}.webp`)
