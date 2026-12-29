@@ -64,7 +64,8 @@ function page({ path, title, description, type = 'website', index = true, graph,
   // Functions as replacements: "$&" in someone's text must stay text.
   let html = template
     .replace(/<title>[^<]*<\/title>\s*<!--head[\s\S]*?-->/, () => tags)
-    .replace('<div id="root"></div>', () => (path === '/' ? `<div id="root">${body}</div>` : body))
+    // email_off: Cloudflare otherwise turns mailto links into ones that need JavaScript and answer 404 to crawlers.
+    .replace('<div id="root"></div>', () => `<!--email_off-->${path === '/' ? `<div id="root">${body}</div>` : body}<!--/email_off-->`)
   if (path !== '/') html = html.replace(/\s*<script type="module"[^>]*><\/script>|\s*<link rel="modulepreload"[^>]*>/g, '')
   return html
 }
