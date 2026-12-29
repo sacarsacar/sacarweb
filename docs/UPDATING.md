@@ -105,6 +105,8 @@ Tools that no project lists (Git, Xcode …) are in `src/data/skills.json`. A ne
 ### Name, e-mail, social links
 
 `profile` in `src/data/shared.js`, and `src/data/socials.json`. They feed both sites and their structured data.
+A new e-mail address also needs a new `FORM_ID` in `src/sections/Rest.jsx`: FormSubmit sends one when the first message to the
+address is confirmed. Then send yourself a test message through both contact forms.
 
 ## Rules for the text
 
