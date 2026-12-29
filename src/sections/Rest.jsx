@@ -51,7 +51,7 @@ function TechGrid({ items }) {
             <TechIcon t={t} />
             <span className="text-[0.8rem] leading-tight text-fg">{t.name}</span>
             {t.projects > 0 && (
-              <span className="label tracking-[.1em]">{t.projects} {t.projects === 1 ? 'project' : 'projects'}</span>
+              <span className="label">{t.projects} {t.projects === 1 ? 'project' : 'projects'}</span>
             )}
           </div>
           {t.tagline && (
@@ -124,7 +124,7 @@ export function Archive() {
 
       {order.filter((c) => miniByCategory[c]).map((cat) => (
         <div key={cat} className="mt-10">
-          <p className="label">{cat}</p>
+          <p className="label first-letter:uppercase">{cat}</p>
           <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
             {miniByCategory[cat].map((m, i) => (
               <Reveal as="li" key={m.title} delay={Math.min(i, 8) * 45}>

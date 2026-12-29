@@ -76,7 +76,7 @@ export function ThemeSwitch({ isDark, onToggle, className = '' }) {
     <button
       onClick={onToggle}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      className={`theme-switch grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line
+      className={`theme-switch grid h-11 w-11 shrink-0 md:h-9 md:w-9 place-items-center rounded-full border border-line
                   hover:border-accent ${className}`}
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>

@@ -171,7 +171,7 @@ function Shelf({ p, onOpen }) {
                 // Static file from pub.dev, wordmark recoloured to currentColor — trusted, not user input.
                 dangerouslySetInnerHTML={{ __html: pubLogo }}
               />
-              <code className="break-all font-mono text-[0.7rem] leading-relaxed text-fg">
+              <code className="break-all font-mono text-xs leading-relaxed text-fg">
                 flutter pub add {p.title}
               </code>
             </span>

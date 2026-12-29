@@ -241,7 +241,7 @@ export const LiveSites = memo(function LiveSites({ open, onClose, onOpenProject,
                 onClick={() => go(active - 1)}
                 disabled={active === 0}
                 aria-label="Previous site"
-                className="grid h-10 w-10 place-items-center rounded-full border border-line
+                className="grid h-11 w-11 place-items-center rounded-full border border-line
                            hover:border-accent hover:text-accent disabled:opacity-30"
               >
                 ←
@@ -250,7 +250,7 @@ export const LiveSites = memo(function LiveSites({ open, onClose, onOpenProject,
                 onClick={() => go(active + 1)}
                 disabled={active === n - 1}
                 aria-label="Next site"
-                className="grid h-10 w-10 place-items-center rounded-full border border-line
+                className="grid h-11 w-11 place-items-center rounded-full border border-line
                            hover:border-accent hover:text-accent disabled:opacity-30"
               >
                 →

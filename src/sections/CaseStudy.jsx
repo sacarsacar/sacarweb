@@ -192,7 +192,7 @@ function ShareLink({ project }) {
     <button
       onClick={share}
       aria-label={copied ? 'Link copied' : `Share a link to ${project.title}`}
-      className="label flex h-9 items-center gap-2 rounded-full border border-line px-3 hover:border-accent hover:text-accent"
+      className="label flex h-11 items-center gap-2 rounded-full border border-line px-3 hover:border-accent hover:text-accent"
     >
       <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
         strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
